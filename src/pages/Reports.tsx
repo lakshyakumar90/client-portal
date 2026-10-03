@@ -1,0 +1,180 @@
+import { ArrowRight, Download, ExternalLink, FileText } from "lucide-react";
+import { useState } from "react";
+import type { PortalMode } from "../lib/workspace";
+import type { PortalWorkspace } from "../types";
+import { supabase } from "../lib/supabase";
+import { Status, PageHeading, EmptyState } from "../components/PortalUi";
+import { date } from "../lib/presentation";
+
+export function ReportsPage({
+  workspace,
+  mode,
+}: {
+  workspace: PortalWorkspace;
+  mode: PortalMode;
+}) {
+  const [expandedReport, setExpandedReport] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState("");
+  async function openReportAttachment(
+    file: PortalWorkspace["reports"][number]["attachments"][number],
+    reportBody: string,
+    download: boolean,
+  ) {
+    const preview = download ? null : window.open("about:blank", "_blank");
+    if (preview) preview.opener = null;
+    if (!download && !preview) {
+      setDownloadError("Allow pop-ups to preview this file in a new tab.");
+      return;
+    }
+    setDownloading(file.id);
+    setDownloadError("");
+    try {
+      if (mode === "demo") {
+        const url = URL.createObjectURL(
+          new Blob(
+            [
+              `${reportBody}\n\nSample report attachment from the client portal demo.`,
+            ],
+            { type: file.mime_type ?? "text/plain" },
+          ),
+        );
+        if (download) {
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = file.file_name;
+          anchor.click();
+        } else if (preview) preview.location.href = url;
+        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      } else {
+        if (!supabase) throw new Error("File access is not configured.");
+        const { data, error } = await supabase.storage
+          .from(file.bucket)
+          .createSignedUrl(
+            file.storage_path,
+            60,
+            download ? { download: file.file_name } : undefined,
+          );
+        if (error || !data?.signedUrl)
+          throw (
+            error ?? new Error("A secure download link could not be created.")
+          );
+        if (download) window.location.assign(data.signedUrl);
+        else if (preview) preview.location.href = data.signedUrl;
+      }
+    } catch (error) {
+      preview?.close();
+      setDownloadError(
+        error instanceof Error
+          ? error.message
+          : "This report file could not be downloaded.",
+      );
+    } finally {
+      setDownloading(null);
+    }
+  }
+  return (
+    <>
+      <PageHeading
+        title="Project updates"
+        description="Progress notes your team has published for you."
+      />
+      {workspace.reports.length ? (
+        <div className="reports-grid">
+          {workspace.reports.map((report, i) => {
+            const expanded = expandedReport === report.id;
+            return (
+              <article
+                className={`report-card report-card-${i % 2}`}
+                key={report.id}
+              >
+                <div className="report-card-top">
+                  <span className="report-date-tile">
+                    <small>
+                      {date(report.month, { month: "short" }).toUpperCase()}
+                    </small>
+                    <b>{new Date(`${report.month}T12:00:00`).getFullYear()}</b>
+                  </span>
+                  <Status tone="green">Published</Status>
+                </div>
+                <h2>{report.title}</h2>
+                <p className="report-project">
+                  {report.project_name ?? "Across your projects"} <span>·</span>{" "}
+                  Shared {date(report.published_at)}
+                </p>
+                <div
+                  className={`report-body${expanded ? " report-body-expanded" : ""}`}
+                >
+                  {report.body}
+                </div>
+                {expanded && report.attachments.length > 0 && (
+                  <div className="report-attachments">
+                    <b>Files in this update</b>
+                    {report.attachments.map((file) => (
+                      <div className="report-attachment" key={file.id}>
+                        <FileText size={17} />
+                        <span>
+                          <strong>{file.file_name}</strong>
+                          <small>
+                            {Math.max(1, Math.round(file.size_bytes / 1024))} KB
+                            · Private report file
+                          </small>
+                        </span>
+                        <div className="report-file-actions">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void openReportAttachment(
+                                file,
+                                report.body,
+                                false,
+                              )
+                            }
+                          >
+                            <ExternalLink size={14} /> Preview
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void openReportAttachment(file, report.body, true)
+                            }
+                          >
+                            <Download size={14} /> Download
+                          </button>
+                        </div>
+                        {downloading === file.id && (
+                          <span className="download-progress">Opening…</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {downloadError && expanded && (
+                  <p className="form-error" role="alert">
+                    {downloadError}
+                  </p>
+                )}
+                <button
+                  className="button button-text"
+                  aria-expanded={expanded}
+                  onClick={() => {
+                    setExpandedReport(expanded ? null : report.id);
+                    setDownloadError("");
+                  }}
+                >
+                  {expanded ? "Show less" : "Read report"}{" "}
+                  <ArrowRight size={14} />
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <EmptyState
+          title="Your project updates will appear here"
+          body="When your team publishes a report, you’ll find it here."
+        />
+      )}
+    </>
+  );
+}
