@@ -6,6 +6,7 @@ import type { PortalWorkspace } from "../types";
 import { supabase } from "../lib/supabase";
 import { Status, PageHeading } from "../components/PortalUi";
 import { PasswordInput } from "../components/AuthScreens";
+import { usePortalTheme, type PortalTheme } from "../lib/theme";
 
 export function AccountPage({
   workspace,
@@ -18,6 +19,7 @@ export function AccountPage({
   onSignOut: () => void;
   onRefresh: () => void;
 }) {
+  const { theme, setTheme } = usePortalTheme();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [passwordError, setPasswordError] = useState("");
@@ -56,6 +58,10 @@ export function AccountPage({
         description="Your access and client workspace details."
       />
       <div className="account-layout">
+        <section className="account-section account-appearance">
+          <div><h2>Appearance</h2><p>Choose how your workspace looks on this device.</p></div>
+          <label><span className="sr-only">Workspace appearance</span><select aria-label="Workspace appearance" value={theme} onChange={(event) => setTheme(event.target.value as PortalTheme)}><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        </section>
         <section className="account-card">
           <div className="account-avatar avatar">
             {workspace.contact_name

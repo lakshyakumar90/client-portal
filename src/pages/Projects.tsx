@@ -1,80 +1,30 @@
-import { ArrowLeft, ArrowUpRight, Check, CircleHelp, Globe2, Sparkles } from "lucide-react";
+import { CollectionWorkspace } from "../components/CollectionWorkspace";
+import { ArrowLeft, ArrowUpRight, Check, CircleHelp, FolderKanban } from "lucide-react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { PortalWorkspace } from "../types";
-import { Status, PageHeading, NotFound } from "../components/PortalUi";
+import { Status, PageHeading, NotFound, EmptyState } from "../components/PortalUi";
 import { DeliverableRow } from "../components/DeliverableRow";
 
 export function ProjectsPage({ workspace }: { workspace: PortalWorkspace }) {
   const navigate = useNavigate();
-  return (
-    <>
-      <PageHeading
-        title="Your projects"
-        description="A clear view of the work we’re doing together."
-      />
-      <div className="project-grid">
-        {workspace.projects.map((project, index) => {
-          const deliverables = workspace.deliverables.filter(
-            (d) => d.project_id === project.id,
-          );
-          const approvedCount = deliverables.filter(
-            (d) => d.status === "approved",
-          ).length;
-          const milestones = workspace.milestones.filter(
-            (m) => m.project_id === project.id,
-          );
-          const pct = deliverables.length
-            ? Math.round((approvedCount / deliverables.length) * 100)
-            : 0;
-          return (
-            <button
-              className={`project-card project-card-${index % 3}`}
-              key={project.id}
-              onClick={() => navigate(`/projects/${project.id}`)}
-            >
-              <div className="project-card-top">
-                <span className="project-symbol">
-                  {index === 0 ? <Sparkles size={19} /> : <Globe2 size={19} />}
-                </span>
-                <Status
-                  tone={
-                    project.status === "active"
-                      ? "blue"
-                      : project.status === "completed"
-                        ? "green"
-                        : "neutral"
-                  }
-                >
-                  {project.status.replace("_", " ")}
-                </Status>
-                <ArrowUpRight size={17} className="project-arrow" />
-              </div>
-              <h2>{project.name}</h2>
-              <p>
-                {milestones.length} milestones · {deliverables.length} shared
-                deliverables
-              </p>
-              <div className="project-card-progress">
-                <div className="feature-progress-head">
-                  <span>Delivery progress</span>
-                  <b>{pct}%</b>
-                </div>
-                <div className="progress-track">
-                  <span style={{ width: `${pct}%` }} />
-                </div>
-              </div>
-              <div className="project-card-bottom">
-                <span>{milestones.length} milestones</span>
-                <span>{deliverables.length} shared deliverables</span>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </>
-  );
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const projects = workspace.projects.filter((project) => (status === "all" || project.status === status) && project.name.toLowerCase().includes(search.trim().toLowerCase()));
+  return <>
+    <PageHeading title="Your projects" description="A shared view of each project and its delivery stages." />
+    <CollectionWorkspace search={search} onSearch={setSearch} searchLabel="Search projects" placeholder="Search projects…" activeCount={Number(status !== 'all')} filters={<label>Status<select aria-label="Filter projects by status" value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option>{[...new Set(workspace.projects.map((item) => item.status))].map((item) => <option key={item} value={item}>{item.replaceAll('_',' ')}</option>)}</select></label>}>
+    <p className="workspace-result-count">{projects.length} project{projects.length === 1 ? '' : 's'}</p>
+    {projects.length ? <section className="workspace-project-list" aria-label="Projects"><div className="workspace-project-list-head" aria-hidden="true"><span>Project</span><span>Status</span><span>Shared work</span><span>Approved</span><span/></div>{projects.map((project) => {
+      const shared = workspace.deliverables.filter((item) => item.project_id === project.id);
+      const approved = shared.filter((item) => item.status === "approved").length;
+      const review = shared.filter((item) => item.status === "published").length;
+      const milestones = workspace.milestones.filter((item) => item.project_id === project.id);
+      return <button key={project.id} className="workspace-project-record" onClick={() => navigate(`/projects/${project.id}`)}><span className="workspace-project-record-title"><span className="workspace-file-icon"><FolderKanban size={18}/></span><span><b>{project.name}</b><small>{milestones.length} delivery stages{review > 0 ? ` · ${review} awaiting review` : ""}</small></span></span><Status tone={project.status === "active" ? "blue" : project.status === "completed" ? "green" : "neutral"}>{project.status.replaceAll("_"," ")}</Status><span className="workspace-project-record-shared">{shared.length} deliverables</span><span className="workspace-project-record-progress"><span>{approved}<small> / {shared.length}</small></span><span className="progress-track"><span style={{width:`${shared.length ? approved / shared.length * 100 : 0}%`}}/></span></span><ArrowUpRight size={15}/></button>;
+    })}</section> : <EmptyState title={search ? "No matching projects" : "Your workspace is ready"} body={search ? "Try another project name or clear the search." : "Projects will appear here when your team shares them."}/>}
+    </CollectionWorkspace>
+  </>;
 }
-
 export function ProjectDetail({ workspace }: { workspace: PortalWorkspace }) {
   const { projectId = "" } = useParams();
   const navigate = useNavigate();

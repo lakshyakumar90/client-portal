@@ -1,61 +1,37 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckCheck, Download, ExternalLink, MessageCircle, Paperclip, Send, X } from 'lucide-react'
+import { ArrowLeft, CheckCheck, Download, ExternalLink, MessageCircle, Paperclip, Pin, Send, X } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import type { PortalWorkspace } from './types'
+import { writeDemoChatMessages } from './data/demo'
+import { useClientChat, type PortalChatAttachment } from './features/chat/use-client-chat'
 
-type ChatAttachment = { id: string; file_name: string; mime_type: string | null; size_bytes: number; storage_path: string; bucket: string }
-type Message = { id: string; sender_profile_id: string; body: string; created_at: string; author_name: string; attachments: ChatAttachment[] }
+type ChatAttachment = PortalChatAttachment
 const CHAT_BUCKET = 'client-portal-message-files'
 const MAX_FILE_SIZE = 15 * 1024 * 1024
 
 export function ClientChat({ workspace, demo, userId: authenticatedUserId }: { workspace: PortalWorkspace; demo: boolean; userId: string | null }) {
-  const [messages, setMessages] = useState<Message[]>(() => demo ? [
-    { id: 'demo-manager-1', sender_profile_id: 'demo-manager', body: 'Hi Eva, I’ve shared the latest project updates and the homepage direction is ready for your review. Let me know what you think.', created_at: new Date(Date.now() - 3_600_000).toISOString(), author_name: 'Maya · Project manager', attachments: [] },
-  ] : [])
-  const [text, setText] = useState('')
-  const [file, setFile] = useState<File | null>(null)
-  const [typing, setTyping] = useState(false)
-  const [error, setError] = useState('')
-  const [sending, setSending] = useState(false)
-  const channelRef = useRef<ReturnType<NonNullable<typeof supabase>['channel']> | null>(null)
-  const typingTimeout = useRef<number | undefined>(undefined)
-  const isTyping = useRef(false)
-  const fileRef = useRef<HTMLInputElement>(null)
+  const navigate = useNavigate()
   const clientId = workspace.selected_client_id
-
-  useEffect(() => {
-    if (demo) return
-    if (!supabase || !clientId) return
-    const client = supabase
-    let active = true
-    const loadMessages = async () => {
-      const { data, error: queryError } = await client.rpc('client_portal_chat_messages', { p_client_id: clientId })
-      if (!active) return
-      if (queryError) { setError('Client chat could not load. Refresh the workspace and try again.'); return }
-      setError('')
-      setMessages(((data ?? []) as Message[]).slice().reverse().map((row) => ({ ...row, attachments: row.attachments ?? [], author_name: row.author_name ?? 'Project team' })))
-    }
-    const channel = client.channel(`client-portal-chat:${clientId}`, { config: { private: true, broadcast: { self: false } } })
-    channelRef.current = channel
-    channel
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'client_portal_messages', filter: `client_id=eq.${clientId}` }, async (payload) => {
-        if (payload.eventType === 'DELETE') { setMessages((items) => items.filter((item) => item.id !== (payload.old as { id: string }).id)); return }
-        await loadMessages()
-      })
-      .on('broadcast', { event: 'typing' }, ({ payload }) => {
-        if ((payload as { sender?: string; typing?: boolean }).sender !== authenticatedUserId) setTyping(Boolean((payload as { typing?: boolean }).typing))
-      })
-      .subscribe()
-    void loadMessages()
-    return () => { active = false; channelRef.current = null; void client.removeChannel(channel); window.clearTimeout(typingTimeout.current) }
-  }, [clientId, demo, authenticatedUserId])
+  const { messages, setMessages, typing, error, setError, pinError, togglePin, changeTyping, broadcastTyping, online, refresh } = useClientChat({ clientId, demo, userId: authenticatedUserId, contactName: workspace.contact_name })
+  const [draftState, setDraftState] = useState({ clientId, value: '' })
+  const [fileState, setFileState] = useState<{ clientId: string; value: File | null }>({ clientId, value: null })
+  const text = draftState.clientId === clientId ? draftState.value : ''
+  const file = fileState.clientId === clientId ? fileState.value : null
+  const setText = (value: string) => setDraftState({ clientId, value })
+  const setFile = (value: File | null) => setFileState({ clientId, value })
+  const [sending, setSending] = useState(false)
+  const [mobileView, setMobileView] = useState<'list' | 'chat'>('list')
+  const fileRef = useRef<HTMLInputElement>(null)
+  useEffect(() => { if (fileRef.current) fileRef.current.value = '' }, [clientId])
 
   async function send(event: React.FormEvent) {
     event.preventDefault()
     const body = text.trim()
     if ((!body && !file) || !authenticatedUserId && !demo) return
     if (demo) {
-      setMessages((items) => [...items, { id: crypto.randomUUID(), sender_profile_id: 'demo-client', body: body || `Attached ${file?.name}`, created_at: new Date().toISOString(), author_name: workspace.contact_name, attachments: file ? [{ id: crypto.randomUUID(), file_name: file.name, mime_type: file.type || null, size_bytes: file.size, storage_path: 'demo', bucket: 'demo' }] : [] }])
+      const next = [...messages, { id: crypto.randomUUID(), sender_profile_id: 'demo-client', body: body || `Attached ${file?.name}`, created_at: new Date().toISOString(), author_name: workspace.contact_name, attachments: file ? [{ id: crypto.randomUUID(), file_name: file.name, mime_type: file.type || null, size_bytes: file.size, storage_path: 'demo', bucket: 'demo' }] : [] }]
+      setMessages(next); writeDemoChatMessages(next)
       setText(''); setFile(null)
       if (fileRef.current) fileRef.current.value = ''
       return
@@ -81,10 +57,10 @@ export function ClientChat({ workspace, demo, userId: authenticatedUserId }: { w
         attachments,
       })
       if (sendError) throw sendError
+      refresh()
       setText(''); setFile(null)
       if (fileRef.current) fileRef.current.value = ''
-      isTyping.current = false; window.clearTimeout(typingTimeout.current)
-      void channelRef.current?.send({ type: 'broadcast', event: 'typing', payload: { sender: authenticatedUserId, typing: false } })
+      broadcastTyping(false)
     } catch (cause) {
       if (uploadedPath) await supabase.storage.from(CHAT_BUCKET).remove([uploadedPath])
       setError(cause instanceof Error ? cause.message : 'Your message could not be sent.')
@@ -113,12 +89,9 @@ export function ClientChat({ workspace, demo, userId: authenticatedUserId }: { w
 
   function changeText(value: string) {
     setText(value)
-    if (!demo && authenticatedUserId && channelRef.current) {
-      if (!isTyping.current) { isTyping.current = true; void channelRef.current.send({ type: 'broadcast', event: 'typing', payload: { sender: authenticatedUserId, typing: true } }) }
-      window.clearTimeout(typingTimeout.current)
-      typingTimeout.current = window.setTimeout(() => { isTyping.current = false; void channelRef.current?.send({ type: 'broadcast', event: 'typing', payload: { sender: authenticatedUserId, typing: false } }) }, 1400)
-    }
+    changeTyping()
   }
 
-  return <><div className="page-heading"><div><h1>Messages</h1><p>A private conversation with your project team.</p></div><span className="chat-live"><i /> {demo ? 'Demo conversation' : 'Live chat'}</span></div><section className="client-chat-card"><header><span className="chat-icon"><MessageCircle size={18} /></span><div><b>{workspace.clients.find((client) => client.id === clientId)?.name ?? 'Project team'}</b><small>{typing ? 'Project team is typing…' : 'Your project manager and client team'}</small></div><span className="chat-online" title="Realtime connection" /></header><div className="client-chat-messages" aria-live="polite">{messages.length === 0 ? <div className="chat-empty"><MessageCircle size={23} /><b>Start a conversation</b><span>Send your project team a message or file.</span></div> : messages.map((message) => { const mine = message.sender_profile_id === authenticatedUserId; return <article key={message.id} className={`chat-bubble${mine ? ' chat-bubble-mine' : ''}`}><small>{mine ? 'You' : message.author_name}</small>{message.body && <p>{message.body}</p>}{message.attachments.map((attachment) => <div className="chat-file" key={attachment.id}><span><b>{attachment.file_name}</b><small>{Math.max(1, Math.round(attachment.size_bytes / 1024))} KB</small></span><button type="button" aria-label={`Preview ${attachment.file_name}`} title="Open preview in a new tab" onClick={() => void openAttachment(attachment, false)}><ExternalLink size={15} /></button><button type="button" aria-label={`Download ${attachment.file_name}`} title="Download file" onClick={() => void openAttachment(attachment, true)}><Download size={15} /></button></div>)}<time>{new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date(message.created_at))} {mine && <CheckCheck size={13} />}</time></article> })}{typing && <div className="chat-typing" aria-label="Project team is typing"><i /><i /><i /></div>}</div><form className="client-chat-compose" onSubmit={(event) => void send(event)}><input ref={fileRef} className="visually-hidden-file" aria-label="Attach a file" type="file" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /><button className="button button-outline chat-attach" type="button" aria-label="Attach a file" title="Attach a file" onClick={() => fileRef.current?.click()}><Paperclip size={17} /></button><div className="chat-composer-fields">{file && <div className="chat-file-pending"><span>{file.name} · {Math.max(1, Math.round(file.size / 1024))} KB</span><button type="button" aria-label="Remove attachment" onClick={() => { setFile(null); if (fileRef.current) fileRef.current.value = '' }}><X size={14} /></button></div>}<input aria-label="Message your project team" value={text} onChange={(event) => changeText(event.target.value)} placeholder="Write a message…" maxLength={5000} /></div><button className="button button-primary" disabled={(!text.trim() && !file) || sending || !authenticatedUserId && !demo} aria-label="Send message">{sending ? 'Sending…' : <><Send size={15} /> Send</>}</button></form>{error && <p className="chat-error" role="alert">{error}</p>}</section></>
+  const pinned = messages.filter((message) => message.pinned_at)
+  return <><div className="page-heading"><div><h1>Messages</h1><p>A private conversation with your project team.</p></div><div className="chat-heading-actions"><span className="chat-live" role="status">{online && <i aria-hidden="true" />} {demo ? 'Demo conversation' : online ? 'Live updates' : 'Live updates unavailable'}</span>{!demo && <button type="button" className="button button-outline" onClick={refresh}>Refresh messages</button>}</div></div><div className="portal-messages-workspace"><aside className="portal-message-inbox" aria-label="Conversations"><div className="portal-message-inbox-head"><b>Messages</b><small>Your client workspace</small></div><button type="button" className="portal-chat-thread-row" aria-current="page" onClick={() => setMobileView('chat')}><span className="chat-icon"><MessageCircle size={17} /></span><span><b>{workspace.clients.find((client) => client.id === clientId)?.name ?? 'Project team'}</b><small>Conversation with your project team</small></span></button>{pinned.length > 0 && <div className="portal-pinned-list"><b><Pin size={13} /> Pinned messages</b>{pinned.map((message) => <button key={message.id} type="button" onClick={() => { setMobileView('chat'); requestAnimationFrame(() => document.getElementById(`portal-message-${message.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })) }}><span>{message.body || message.deliverable_title || 'Shared file'}</span><small>Pinned by {message.pinned_by_name || 'your project team'}</small></button>)}</div>}</aside><section className={`client-chat-card${mobileView === 'chat' ? ' is-mobile-active' : ''}`}><header><button type="button" className="icon-button portal-chat-back" aria-label="Back to conversations" onClick={() => setMobileView('list')}><ArrowLeft size={16} /></button><span className="chat-icon"><MessageCircle size={18} /></span><div><b>{workspace.clients.find((client) => client.id === clientId)?.name ?? 'Project team'}</b><small>{typing ? 'Project team is typing…' : 'Your project manager and client team'}</small></div></header>{pinned.length > 0 && <nav className="chat-pins" aria-label="Pinned messages"><b><Pin size={14} /> Pinned</b>{pinned.map((message) => <button key={message.id} onClick={() => document.getElementById(`portal-message-${message.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>{message.body || message.deliverable_title || 'Shared file'}<small>Pinned by {message.pinned_by_name || 'your project team'}</small></button>)}</nav>}<div className="client-chat-messages" aria-live="polite">{messages.length === 0 ? <div className="chat-empty"><MessageCircle size={23} /><b>Start a conversation</b><span>Send your project team a message or file.</span></div> : messages.map((message) => { const mine = message.sender_profile_id === authenticatedUserId; const event = message.event_kind && message.event_kind !== 'message'; return <article id={`portal-message-${message.id}`} key={message.id} className={`chat-bubble${mine ? ' chat-bubble-mine' : ''}${event ? ' chat-event' : ''}`}><small>{mine ? 'You' : message.author_name}</small>{event && <div className="chat-context">{message.event_kind === 'deliverable_comment' ? 'Comment on' : message.event_kind === 'deliverable_approved' ? 'Approved' : 'Requested changes on'} <button type="button" onClick={() => message.related_deliverable_id && navigate(`/deliverables/${message.related_deliverable_id}`)}>{message.deliverable_title ?? 'shared deliverable'}{message.related_version ? ` · v${message.related_version}` : ''}</button>{message.project_name && <span>{message.project_name}</span>}</div>}{message.body && <p>{message.body}</p>}{message.attachments.map((attachment) => <div className="chat-file" key={attachment.id}><span><b>{attachment.file_name}</b><small>{Math.max(1, Math.round(attachment.size_bytes / 1024))} KB</small></span><button type="button" aria-label={`Preview ${attachment.file_name}`} title="Open preview in a new tab" onClick={() => void openAttachment(attachment, false)}><ExternalLink size={15} /></button><button type="button" aria-label={`Download ${attachment.file_name}`} title="Download file" onClick={() => void openAttachment(attachment, true)}><Download size={15} /></button></div>)}<footer><time>{new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(message.created_at))} {mine && <CheckCheck size={13} />}</time><button type="button" className={message.pinned_at ? 'message-pin is-pinned' : 'message-pin'} aria-label={message.pinned_at ? 'Unpin message' : 'Pin message'} title={message.pinned_at ? `Pinned by ${message.pinned_by_name || 'project team'} · Unpin` : 'Pin message'} onClick={() => void togglePin(message)}><Pin size={14} />{message.pinned_at ? 'Pinned' : 'Pin'}</button></footer></article> })}{typing && <div className="chat-typing" aria-label="Project team is typing"><i /><i /><i /></div>}</div><form className="client-chat-compose" onSubmit={(event) => void send(event)}><input ref={fileRef} className="visually-hidden-file" aria-label="Attach a file" type="file" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /><button className="button button-outline chat-attach" type="button" aria-label="Attach a file" title="Attach a file" onClick={() => fileRef.current?.click()}><Paperclip size={17} /></button><div className="chat-composer-fields">{file && <div className="chat-file-pending"><span>{file.name} · {Math.max(1, Math.round(file.size / 1024))} KB</span><button type="button" aria-label="Remove attachment" onClick={() => { setFile(null); if (fileRef.current) fileRef.current.value = '' }}><X size={14} /></button></div>}<input aria-label="Message your project team" value={text} onChange={(event) => changeText(event.target.value)} placeholder="Write a message…" maxLength={5000} /></div><button className="button button-primary" disabled={(!text.trim() && !file) || sending || !authenticatedUserId && !demo} aria-label="Send message">{sending ? 'Sending…' : <><Send size={15} /> Send</>}</button></form>{(error || pinError) && <p className="chat-error" role="alert">{error || pinError}</p>}</section></div></>
 }

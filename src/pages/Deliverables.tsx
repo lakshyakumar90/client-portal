@@ -1,85 +1,36 @@
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, CheckCircle2, Clock3, Download, ExternalLink, FileCheck2, FileText, FolderKanban, Globe2, Send, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, CheckCircle2, Clock3, Download, ExternalLink, FileCheck2, FileText, FolderKanban, Globe2, MessageCircle, Send, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { PortalMode } from "../lib/workspace";
 import type { PortalDeliverable } from "../types";
 import type { PortalWorkspace } from "../types";
 import { supabase } from "../lib/supabase";
 import { Status, PageHeading, EmptyState, NotFound } from "../components/PortalUi";
-import { DeliverableRow } from "../components/DeliverableRow";
+import { FilterSegments } from "../components/FilterSegments";
+import { DeliveryTable } from "../components/DeliveryTable";
+import { CollectionWorkspace } from "../components/CollectionWorkspace";
 import { date } from "../lib/presentation";
+import { readDemoChatMessages, writeDemoChatMessages } from "../data/demo";
 
 export function DeliverablesPage({ workspace }: { workspace: PortalWorkspace }) {
-  const navigate = useNavigate();
-  const [filter, setFilter] = useState<"all" | "review" | "approved">("all");
-  const filtered = workspace.deliverables.filter(
-    (item) =>
-      filter === "all" ||
-      (filter === "review"
-        ? item.status === "published"
-        : item.status === "approved"),
+  const [filter, setFilter] = useState<"all" | "review" | "changes" | "approved">("all");
+  const [search, setSearch] = useState("");
+  const [projectFilter, setProjectFilter] = useState('all');
+  const [sort, setSort] = useState('project');
+  const project = workspace.projects.some((item) => item.id === projectFilter) ? projectFilter : 'all';
+  const scoped = workspace.deliverables.filter((item) =>
+    (project === 'all' || item.project_id === project) &&
+    `${item.title} ${item.project_name}`.toLowerCase().includes(search.trim().toLowerCase())
   );
-  return (
-    <>
-      <PageHeading
-        title="Deliverables"
-        description="Work your team has shared for review and approval."
-      />
-      <div
-        className="filter-tabs"
-        role="tablist"
-        aria-label="Filter deliverables"
-      >
-        {(
-          [
-            ["all", "All work"],
-            ["review", "Needs review"],
-            ["approved", "Approved"],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            role="tab"
-            aria-selected={filter === key}
-            className={filter === key ? "filter-active" : ""}
-            key={key}
-            onClick={() => setFilter(key)}
-          >
-            {label}
-            {key === "review" && (
-              <span>
-                {
-                  workspace.deliverables.filter((d) => d.status === "published")
-                    .length
-                }
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-      {filtered.length ? (
-        <div className="deliverable-list-page">
-          {filtered.map((item) => (
-            <DeliverableRow
-              key={item.id}
-              item={item}
-              onClick={() => navigate(`/deliverables/${item.id}`)}
-            />
-          ))}
-        </div>
-      ) : (
-        <EmptyState
-          title={
-            filter === "review"
-              ? "You’re all caught up"
-              : "No work in this view yet"
-          }
-          body="New items shared by your project team will appear here."
-        />
-      )}
-    </>
-  );
+  const filtered = scoped.filter((item) => filter === 'all' || item.status === (filter === 'review' ? 'published' : filter === 'changes' ? 'client_changes_requested' : 'approved')).sort((a,b) => sort === 'name' ? a.title.localeCompare(b.title) : sort === 'latest' ? (b.published_at ?? '').localeCompare(a.published_at ?? '') : 0);
+  return <>
+    <PageHeading title="Deliverables" description="Review the latest work, share feedback and move things forward." />
+    <CollectionWorkspace search={search} onSearch={setSearch} searchLabel="Search deliverables" placeholder="Search deliverables…" activeCount={Number(project !== 'all') + Number(sort !== 'project')} filters={<><label>Project<select aria-label="Filter deliverables by project" value={project} onChange={(event) => setProjectFilter(event.target.value)}><option value="all">All projects</option>{workspace.projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label>Sort by<select aria-label="Sort deliverables" value={sort} onChange={(event) => setSort(event.target.value)}><option value="project">Project order</option><option value="latest">Recently shared</option><option value="name">Name A–Z</option></select></label>{(project !== 'all' || sort !== 'project') && <button className="button button-outline" onClick={() => {setProjectFilter('all');setSort('project');}}>Clear filters</button>}</>} controls={<FilterSegments value={filter} onChange={setFilter} label="Filter deliverables" options={[{value:'all',label:'All work'},{value:'review',label:'Needs review',count:scoped.filter((item) => item.status === 'published').length},{value:'changes',label:'Changes requested'},{value:'approved',label:'Approved'}]}/> }>
+      <p className="workspace-result-count" aria-live="polite">{filtered.length} deliverable{filtered.length === 1 ? '' : 's'}{filter === 'all' && !search && project === 'all' ? ' shared with you' : ' in this view'}</p>
+      {filtered.length ? <DeliveryTable items={filtered}/> : <EmptyState title={search ? 'No matching deliverables' : filter === 'review' ? 'You’re all caught up' : 'No work in this view yet'} body={search || project !== 'all' ? 'Try a different search or clear the project filter.' : 'New items shared by your project team will appear here.'}/>}
+    </CollectionWorkspace>
+  </>;
 }
-
 export function DeliverableDetail({
   workspace,
   mode,
@@ -93,24 +44,105 @@ export function DeliverableDetail({
     reason?: string,
   ) => Promise<unknown>;
 }) {
+  type Comment = { id: string; body: string; created_at: string; author_name: string };
   const { deliverableId = "" } = useParams();
   const navigate = useNavigate();
+  const foundItem = workspace.deliverables.find((d) => d.id === deliverableId);
+  const deliverableVersion = foundItem?.version;
   const [reason, setReason] = useState("");
   const [showRequest, setShowRequest] = useState(false);
   const [showApproveConfirm, setShowApproveConfirm] = useState(false);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState("");
-  const item = workspace.deliverables.find((d) => d.id === deliverableId);
-  if (!item)
+  const [comment, setComment] = useState("");
+  const [commentState, setCommentState] = useState("");
+  const [commentBusy, setCommentBusy] = useState(false);
+  const commentRequest = useRef<{ key: string; id: string; body: string } | null>(null);
+  const [commentsFor, setCommentsFor] = useState<{ deliverableId: string; version: number; items: Comment[] }>({ deliverableId: "", version: 0, items: [] });
+  const comments = commentsFor.deliverableId === deliverableId && commentsFor.version === foundItem?.version ? commentsFor.items : [];
+  const [commentsError, setCommentsError] = useState("");
+  const demoComments: Comment[] = deliverableId === "del-4" && foundItem?.version === 2
+    ? [{ id: "demo-comment-1", body: "Could we see the hero with the shorter headline too?", created_at: "2026-10-02T11:15:00Z", author_name: "Maya Chen · Project manager" }]
+    : [];
+  const demoLinkedComments = readDemoChatMessages().filter((message) => message.event_kind === "deliverable_comment" && message.related_deliverable_id === deliverableId && message.related_version === foundItem?.version) as Comment[];
+  const visibleComments = mode === "demo"
+    ? (demoLinkedComments.length ? demoLinkedComments : demoComments)
+    : comments;
+  useEffect(() => {
+    if (mode !== "live") return;
+    if (!supabase) return;
+    let active = true;
+    if (deliverableVersion === undefined) return;
+    void supabase.rpc("client_portal_deliverable_comments", { p_deliverable_id: deliverableId, p_expected_version: deliverableVersion }).then(({ data, error }) => {
+      if (!active) return;
+      if (error) { setCommentsError("Comments could not load. Refresh the page and try again."); return; }
+      setCommentsError("");
+      setCommentsFor({ deliverableId, version: deliverableVersion, items: (data ?? []) as Comment[] });
+    });
+    return () => { active = false; };
+  }, [deliverableId, deliverableVersion, mode]);
+  if (!foundItem) {
     return (
       <NotFound
         title="Deliverable unavailable"
         onBack={() => navigate("/deliverables")}
       />
     );
+  }
+  const item = foundItem;
   const actionable = item.status === "published";
   const link =
     item.link_url && /^https?:\/\//i.test(item.link_url) ? item.link_url : null;
+  async function submitComment(event: React.FormEvent) {
+    event.preventDefault();
+    if (!comment.trim()) return;
+    setCommentBusy(true);
+    setCommentState("");
+    try {
+      if (mode === "live") {
+        if (!supabase) throw new Error("Comments are unavailable right now.");
+        const body = comment.trim();
+        const requestKey = `portal-comment-request:${workspace.selected_client_id}:${item.id}:v${item.version}`;
+        let requestId = commentRequest.current?.key === requestKey && commentRequest.current.body === body
+          ? commentRequest.current.id
+          : "";
+        if (!requestId) {
+          try {
+            const saved = sessionStorage.getItem(requestKey);
+            const pending = saved ? JSON.parse(saved) as { id?: string; body?: string } : null;
+            if (pending?.id && pending.body === body) requestId = pending.id;
+          } catch { /* Session storage can be unavailable; the in-memory key still protects ordinary retries. */ }
+        }
+        if (!requestId) requestId = crypto.randomUUID();
+        commentRequest.current = { key: requestKey, id: requestId, body };
+        try { sessionStorage.setItem(requestKey, JSON.stringify({ id: requestId, body })); } catch { /* Sending remains available when storage is disabled. */ }
+        const { error } = await supabase.rpc("client_portal_comment_on_deliverable", {
+          p_deliverable_id: item.id,
+          p_expected_version: item.version,
+          p_body: body,
+          p_request_id: requestId,
+        });
+        if (error) throw error;
+        const { data } = await supabase.rpc("client_portal_deliverable_comments", { p_deliverable_id: item.id, p_expected_version: item.version });
+        setCommentsFor({ deliverableId, version: item.version, items: (data ?? []) as Comment[] });
+      } else {
+        const demoComment = { id: crypto.randomUUID(), body: comment.trim(), created_at: new Date().toISOString(), author_name: workspace.contact_name };
+        setCommentsFor((current) => ({ deliverableId, version: item.version, items: [...(current.deliverableId === deliverableId && current.version === item.version ? current.items : []), demoComment] }));
+        writeDemoChatMessages([...readDemoChatMessages(), { ...demoComment, sender_profile_id: "demo-client", attachments: [], event_kind: "deliverable_comment", related_deliverable_id: item.id, related_version: item.version, deliverable_title: item.title, project_name: item.project_name }]);
+      }
+      setComment("");
+      if (mode === "live") {
+        const requestKey = `portal-comment-request:${workspace.selected_client_id}:${item.id}:v${item.version}`;
+        try { sessionStorage.removeItem(requestKey); } catch { /* Ignore unavailable storage after a successful write. */ }
+      }
+      commentRequest.current = null;
+      setCommentState("Comment added to your project conversation.");
+    } catch (cause) {
+      setCommentState(cause instanceof Error ? cause.message : "Your comment could not be sent.");
+    } finally {
+      setCommentBusy(false);
+    }
+  }
   async function openDeliverableFile(
     file: PortalDeliverable["attachments"][number],
     download: boolean,
@@ -173,6 +205,10 @@ export function DeliverableDetail({
       <button className="back-link" onClick={() => navigate("/deliverables")}>
         <ArrowLeft size={15} /> All deliverables
       </button>
+      <nav className="review-mobile-actions" aria-label="Deliverable shortcuts">
+        <a className="button button-primary" href="#deliverable-review-actions"><FileCheck2 size={15} />Review actions</a>
+        <a className="button button-outline" href="#deliverable-comment"><MessageCircle size={15} />Add comment</a>
+      </nav>
       <div className="deliverable-detail-layout">
         <article className="deliverable-article">
           <div className="article-meta">
@@ -292,6 +328,18 @@ export function DeliverableDetail({
                 <p>{item.client_response_note}</p>
               </div>
             )}
+          <section className="deliverable-discussion" aria-labelledby="deliverable-discussion-title">
+            <div className="discussion-heading"><span><MessageCircle size={17} /></span><div><h2 id="deliverable-discussion-title">Discuss this deliverable</h2><p>Your note will appear in the shared project conversation.</p></div></div>
+            {commentsError && <p className="discussion-feedback" role="alert">{commentsError}</p>}
+            {visibleComments.length > 0 && <div className="deliverable-comment-list" aria-label="Comments on this version">{visibleComments.map((entry) => <article key={entry.id}><header><b>{entry.author_name}</b><time>{date(entry.created_at, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time></header><p>{entry.body}</p></article>)}</div>}
+            <form onSubmit={(event) => void submitComment(event)}>
+              <label htmlFor="deliverable-comment">Add a comment</label>
+              <textarea id="deliverable-comment" rows={3} maxLength={5000} value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Share a thought or ask a question…" />
+              <div className="discussion-actions"><small>{comment.length}/5,000</small><button className="button button-primary" disabled={!comment.trim() || commentBusy}>{commentBusy ? "Sending…" : <><Send size={14} /> Add comment</>}</button></div>
+            </form>
+            {commentState && <p className="discussion-feedback" role={commentState.startsWith("Comment added") ? "status" : "alert"}>{commentState}</p>}
+            <button className="discussion-chat-link" onClick={() => navigate("/messages")}>Open project messages <ArrowUpRight size={14} /></button>
+          </section>
           <div className="article-note">
             <ShieldCheck size={17} />
             <span>
@@ -300,7 +348,7 @@ export function DeliverableDetail({
             </span>
           </div>
         </article>
-        <aside className="review-panel">
+        <aside id="deliverable-review-actions" className="review-panel" tabIndex={-1}>
           <span className="review-icon">
             {actionable ? (
               <FileCheck2 size={18} />

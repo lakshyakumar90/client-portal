@@ -1,335 +1,133 @@
-import { ArrowUpRight, Bell, CalendarDays, Check, ChevronDown, FileCheck2, FileText, FolderKanban, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageCircle, RefreshCw, Settings2, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, Bell, CalendarDays, ChevronDown, FileCheck2, FileText, FolderKanban, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageCircle, Moon, RefreshCw, Settings2, ShieldCheck, Sun, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { PortalMode } from "../lib/workspace";
 import type { PortalWorkspace } from "../types";
+import { usePortalTheme } from "../lib/theme";
 
-export function AppShell({
-  mode,
-  workspace,
-  onSignOut,
-  onRefresh,
-  busy,
-  children,
-}: {
-  mode: PortalMode;
-  workspace: PortalWorkspace;
-  onSignOut: () => void;
-  onRefresh: () => void;
-  busy: boolean;
-  children: React.ReactNode;
+const navigation = [
+  { label: "Overview", path: "/", icon: LayoutDashboard },
+  { label: "Projects", path: "/projects", icon: FolderKanban },
+  { label: "Deliverables", path: "/deliverables", icon: FileCheck2 },
+  { label: "Timeline", path: "/timeline", icon: CalendarDays },
+  { label: "Reports", path: "/reports", icon: FileText },
+  { label: "Messages", path: "/messages", icon: MessageCircle },
+  { label: "Support", path: "/support", icon: LifeBuoy },
+];
+
+export function AppShell({ mode, workspace, onSignOut, onRefresh, busy, children }: {
+  mode: PortalMode; workspace: PortalWorkspace; onSignOut: () => void;
+  onRefresh: () => void; busy: boolean; children: React.ReactNode;
 }) {
   const location = useLocation();
+  const { resolvedTheme, setTheme } = usePortalTheme();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [switchOpen, setSwitchOpen] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const previousMobileOpen = useRef(false);
+  const notificationButtonRef = useRef<HTMLButtonElement>(null);
+  const profileButtonRef = useRef<HTMLButtonElement>(null);
+  const company = workspace.clients.find((client) => client.id === workspace.selected_client_id);
+  const current = navigation.find((item) => item.path === "/" ? location.pathname === "/" : location.pathname.startsWith(item.path));
+  const CurrentIcon = current?.icon ?? Settings2;
+  const pending = workspace.deliverables.filter((item) => item.status === "published");
+  const initials = workspace.contact_name.split(" ").map((word) => word[0]).slice(0, 2).join("");
+
+  useEffect(() => {
+    if (!mobileOpen && previousMobileOpen.current) menuRef.current?.focus();
+    previousMobileOpen.current = mobileOpen;
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 761px)");
+    const closeOnDesktop = () => { if (desktop.matches) setMobileOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
   useEffect(() => {
     if (!notificationsOpen && !menuOpen) return;
-    const closeOutside = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!notificationRef.current?.contains(target))
-        setNotificationsOpen(false);
-      if (!profileRef.current?.contains(target)) setMenuOpen(false);
-    };
-    const closeEscape = (event: KeyboardEvent) => {
+    const region = notificationsOpen ? notificationRef.current : profileRef.current;
+    region?.querySelector<HTMLElement>(".notification-popover button, .profile-menu button")?.focus();
+    function outside(event: PointerEvent) {
+      if (!notificationRef.current?.contains(event.target as Node)) setNotificationsOpen(false);
+      if (!profileRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setNotificationsOpen(false);
-        setMenuOpen(false);
+        setNotificationsOpen(false); setMenuOpen(false);
+        (notificationsOpen ? notificationButtonRef : profileButtonRef).current?.focus();
       }
-    };
-    document.addEventListener("pointerdown", closeOutside);
-    document.addEventListener("keydown", closeEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOutside);
-      document.removeEventListener("keydown", closeEscape);
-    };
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
   }, [notificationsOpen, menuOpen]);
-  const pageName = location.pathname.split("/")[1] || "overview";
-  const nav = [
-    { label: "Overview", path: "/", icon: LayoutDashboard },
-    { label: "Projects", path: "/projects", icon: FolderKanban },
-    { label: "Deliverables", path: "/deliverables", icon: FileCheck2 },
-    { label: "Timeline", path: "/timeline", icon: CalendarDays },
-    { label: "Reports", path: "/reports", icon: FileText },
-    { label: "Messages", path: "/messages", icon: MessageCircle },
-    { label: "Support", path: "/support", icon: LifeBuoy },
-  ];
-  const pendingDeliverables = workspace.deliverables.filter(
-    (item) => item.status === "published",
-  );
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const controls = sidebarRef.current?.querySelectorAll<HTMLElement>('a[href], button');
+    controls?.[0]?.focus();
+    function keyboard(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key !== "Tab" || !controls?.length) return;
+      const first = controls[0]; const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+    document.addEventListener("keydown", keyboard);
+    return () => { document.removeEventListener("keydown", keyboard); document.body.style.overflow = previousOverflow; };
+  }, [mobileOpen]);
+
   return (
-    <div className="app-shell min-h-screen">
-      <header className="topbar fixed inset-x-0 top-0 z-20 flex h-[74px] items-center gap-4 border-b border-[#e4eaeb] bg-[rgba(251,252,250,0.94)] px-[30px] backdrop-blur-[14px]">
-        <button
-          className="mobile-menu icon-button"
-          aria-label="Open navigation"
-          onClick={() => setMobileOpen((v) => !v)}
-        >
-          <Menu size={19} />
-        </button>
-        <Link className="wordmark flex min-h-11 min-w-[226px] items-center gap-[11px] max-[1100px]:min-w-[180px] max-[700px]:min-w-0 max-[700px]:gap-[9px]" to="/" aria-label="Ophanim home">
-          <img className="crm-logo" src="/loggggooooo-nobg.svg" alt="Ophanim" />
-        </Link>
-        <div className="topbar-spacer" />
-        {mode === "demo" ? (
-          <span className="demo-tag">
-            <span /> Demo preview
-          </span>
-        ) : (
-          <span className="secure-tag">
-            <ShieldCheck size={14} /> Secure workspace
-          </span>
-        )}
-        <button
-          className={`icon-button refresh-button${busy ? " is-spinning" : ""}`}
-          aria-label="Refresh workspace"
-          onClick={onRefresh}
-          title="Refresh workspace"
-        >
-          <RefreshCw size={17} />
-        </button>
-        <div className="notification-wrap" ref={notificationRef}>
-          <button
-            className="icon-button notification-button"
-            aria-label={`Notifications${pendingDeliverables.length ? `, ${pendingDeliverables.length} need review` : ""}`}
-            aria-expanded={notificationsOpen}
-            onClick={() => setNotificationsOpen((value) => !value)}
-          >
-            <Bell size={17} />
-            {pendingDeliverables.length > 0 && <i />}
-          </button>
-          {notificationsOpen && (
-            <div
-              className="notification-popover"
-              role="region"
-              aria-label="Notifications"
-            >
-              <b>
-                {pendingDeliverables.length
-                  ? "Waiting for your review"
-                  : "You’re all caught up"}
-              </b>
-              {pendingDeliverables.length ? (
-                pendingDeliverables.slice(0, 5).map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => {
-                      setNotificationsOpen(false);
-                      navigate(`/deliverables/${item.id}`);
-                    }}
-                  >
-                    <FileCheck2 size={15} />
-                    <span>
-                      <strong>{item.title}</strong>
-                      <small>{item.project_name}</small>
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <p>New shared work will appear here.</p>
-              )}
-            </div>
-          )}
+    <div className={`app-shell workspace-shell${mode === "demo" ? " is-demo" : ""}`}>
+      <a href="#portal-content" className="workspace-skip">Skip to content</a>
+      <aside id="portal-navigation" ref={sidebarRef} role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen || undefined} aria-label="Workspace navigation" className={`sidebar workspace-sidebar${mobileOpen ? " sidebar-open" : ""}`}>
+        <div className="workspace-brand">
+          <Link to="/" aria-label="Ophanim home" onClick={() => setMobileOpen(false)}><img src="/loggggooooo-nobg.svg" alt="Ophanim" /></Link>
+          <button className="icon-button workspace-close-nav" aria-label="Close navigation" onClick={() => setMobileOpen(false)}><X size={18} /></button>
         </div>
-        <div className="profile-wrap" ref={profileRef}>
-          <button
-            className="profile-button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-expanded={menuOpen}
-            aria-label="Open account menu"
-          >
-            <span className="avatar">
-              {workspace.contact_name
-                .split(" ")
-                .map((word) => word[0])
-                .slice(0, 2)
-                .join("")}
-            </span>
-            <span className="profile-meta">
-              <b>{workspace.contact_name}</b>
-              <small>
-                {
-                  workspace.clients.find(
-                    (c) => c.id === workspace.selected_client_id,
-                  )?.name
-                }
-              </small>
-            </span>
-            <ChevronDown size={15} />
-          </button>
-          {menuOpen && (
-            <div className="profile-menu">
-              <div className="menu-person">
-                <b>{workspace.contact_name}</b>
-                <span>{workspace.contact_email}</span>
-              </div>
-              <button
-                className="mobile-refresh-action"
-                onClick={() => {
-                  onRefresh();
-                  setMenuOpen(false);
-                }}
-              >
-                <RefreshCw size={15} /> Refresh workspace
-              </button>
-              <button
-                onClick={() => {
-                  navigate("/account");
-                  setMenuOpen(false);
-                }}
-              >
-                <Settings2 size={15} /> Account settings
-              </button>
-              <button onClick={onSignOut}>
-                <LogOut size={15} /> Sign out
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
-      {mode === "demo" && (
-        <div className="demo-banner">
-          <Sparkles size={14} />
-          <span>
-            You’re exploring a sample workspace. Changes stay in this browser.
-          </span>
-          <button
-            onClick={() => {
-              onSignOut();
-            }}
-          >
-            Exit demo
-          </button>
-        </div>
-      )}
-      <aside className={`sidebar${mobileOpen ? " sidebar-open" : ""}`}>
-        <div className="sidebar-label">WORKSPACE</div>
+        <div className="workspace-company"><span>{company?.name.slice(0, 1) ?? "O"}</span><div><b>{company?.name ?? "Your company"}</b><small>Client workspace</small></div><ShieldCheck size={14} /></div>
+        <div className="sidebar-label">Workspace</div>
         <nav aria-label="Main navigation">
-          {nav.map(({ label, path, icon: Icon }) => (
-            <Link
-              key={path}
-              to={path}
-              onClick={() => setMobileOpen(false)}
-              className={`nav-item${(path === "/" ? pageName === "overview" : location.pathname.startsWith(path)) ? " nav-active" : ""}`}
-            >
-              <Icon size={18} />
-              <span>{label}</span>
-              {label === "Deliverables" &&
-                workspace.deliverables.some(
-                  (d) => d.status === "published",
-                ) && <i className="nav-indicator" />}
-            </Link>
-          ))}
+          {navigation.map(({ label, path, icon: Icon }) => {
+            const active = path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
+            return <Link key={path} to={path} aria-current={active ? "page" : undefined} onClick={() => setMobileOpen(false)} className={`nav-item${active ? " nav-active" : ""}`}><Icon size={17} /><span>{label}</span>{label === "Deliverables" && pending.length > 0 && <span className="workspace-nav-count">{pending.length}</span>}</Link>;
+          })}
         </nav>
-        <div className="sidebar-separator" />
-        <button
-          className="nav-item nav-secondary"
-          onClick={() => navigate("/account")}
-        >
-          <Settings2 size={18} />
-          <span>Account</span>
-        </button>
-        <div className="sidebar-help">
-          <div className="help-icon">
-            <LifeBuoy size={17} />
-          </div>
-          <b>Need a hand?</b>
-          <p>Your project team is here to help.</p>
-          <Link to="/support">
-            Contact your team <ArrowUpRight size={13} />
-          </Link>
+        <div className="workspace-sidebar-bottom">
+          <Link className={`nav-item${location.pathname === "/account" ? " nav-active" : ""}`} to="/account" onClick={() => setMobileOpen(false)}><Settings2 size={17} /><span>Settings & account</span></Link>
+          <Link className="workspace-team-link" to="/messages" onClick={() => setMobileOpen(false)}><MessageCircle size={17} /><span>Talk to your team</span><ArrowUpRight size={14} /></Link>
+          <div className="workspace-sidebar-person"><span className="avatar">{initials}</span><div><b>{workspace.contact_name}</b><small>{workspace.contact_email}</small></div><button className="icon-button" title="Sign out" aria-label="Sign out" onClick={onSignOut}><LogOut size={16} /></button></div>
         </div>
       </aside>
-      {mobileOpen && (
-        <button
-          className="mobile-scrim"
-          aria-label="Close navigation"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-      <main className="main-content">
-        <div className="content-wrap">
-          {workspace.clients.length > 1 && (
-            <div className="company-switch-wrap">
-              <button
-                className="company-switch"
-                onClick={() => setSwitchOpen((v) => !v)}
-              >
-                <span className="company-avatar">
-                  {workspace.clients
-                    .find((c) => c.id === workspace.selected_client_id)
-                    ?.name.slice(0, 1)}
-                </span>
-                <span>
-                  <small>VIEWING COMPANY</small>
-                  <b>
-                    {
-                      workspace.clients.find(
-                        (c) => c.id === workspace.selected_client_id,
-                      )?.name
-                    }
-                  </b>
-                </span>
-                <ChevronDown size={15} />
-              </button>
-              {switchOpen && (
-                <div className="company-popover">
-                  {workspace.clients.map((client) => (
-                    <button
-                      key={client.id}
-                      onClick={() => {
-                        setSwitchOpen(false);
-                        navigate(`/switch/${client.id}`);
-                      }}
-                    >
-                      {client.name}
-                      {client.id === workspace.selected_client_id && (
-                        <Check size={14} />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-          {children}
+      {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" tabIndex={-1} onClick={() => setMobileOpen(false)} />}
+      <header className="topbar workspace-topbar" inert={mobileOpen}>
+        <button ref={menuRef} className="mobile-menu icon-button" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="portal-navigation" onClick={() => setMobileOpen((value) => !value)}><Menu size={19} /></button>
+        <div className="workspace-breadcrumb"><CurrentIcon size={16} /><span>{current?.label ?? "Account"}</span><span aria-hidden="true">/</span>{workspace.clients.length > 1 ? <select aria-label="Select company" value={workspace.selected_client_id} onChange={(event) => navigate(`/switch/${event.target.value}`)}>{workspace.clients.map((client) => <option key={client.id} value={client.id}>{client.name}</option>)}</select> : <span className="workspace-company-name">{company?.name}</span>}</div>
+        <div className="topbar-spacer" />
+        <button className={`icon-button refresh-button${busy ? " is-spinning" : ""}`} aria-label="Refresh workspace" disabled={busy} onClick={onRefresh} title="Refresh workspace"><RefreshCw size={16} /></button>
+        <button className="icon-button" aria-label={resolvedTheme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>{resolvedTheme === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button>
+        <div className="notification-wrap" ref={notificationRef}>
+          <button ref={notificationButtonRef} className="icon-button notification-button" aria-label={`Notifications${pending.length ? `, ${pending.length} need review` : ""}`} aria-controls="portal-notifications" aria-expanded={notificationsOpen} onClick={() => { setNotificationsOpen((value) => !value); setMenuOpen(false); }}><Bell size={17} />{pending.length > 0 && <i />}</button>
+          {notificationsOpen && <div id="portal-notifications" className="notification-popover" role="region" aria-label="Notifications"><b>{pending.length ? "Waiting for your review" : "You’re all caught up"}</b>{pending.length ? pending.slice(0, 5).map((item) => <button key={item.id} onClick={() => { setNotificationsOpen(false); navigate(`/deliverables/${item.id}`); }}><FileCheck2 size={16} /><span><strong>{item.title}</strong><small>{item.project_name}</small></span></button>) : <p>New shared work will appear here.</p>}</div>}
         </div>
-      </main>
-      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
-        {nav.map(({ label, path, icon: Icon }) => (
-          <Link
-            key={path}
-            to={path}
-            className={
-              (
-                path === "/"
-                  ? pageName === "overview"
-                  : location.pathname.startsWith(path)
-              )
-                ? "mobile-nav-active"
-                : ""
-            }
-          >
-            <Icon size={19} />
-            <span>
-              {label === "Overview"
-                ? "Home"
-                : label === "Deliverables"
-                  ? "Work"
-                  : label === "Messages"
-                    ? "Chat"
-                    : label}
-            </span>
-          </Link>
-        ))}
-      </nav>
+        <div className="profile-wrap" ref={profileRef}>
+          <button ref={profileButtonRef} className="profile-button workspace-profile" aria-label="Open account menu" aria-controls="portal-account-menu" aria-expanded={menuOpen} onClick={() => { setMenuOpen((value) => !value); setNotificationsOpen(false); }}><span className="avatar">{initials}</span><ChevronDown size={13} /></button>
+          {menuOpen && <div id="portal-account-menu" className="profile-menu" role="region" aria-label="Account menu"><div className="menu-person"><b>{workspace.contact_name}</b><span>{workspace.contact_email}</span></div><button onClick={() => { navigate("/account"); setMenuOpen(false); }}><Settings2 size={15} />Account settings</button><button onClick={onSignOut}><LogOut size={15} />Sign out</button></div>}
+        </div>
+      </header>
+      {mode === "demo" && <div className="demo-banner workspace-demo" inert={mobileOpen}><span className="workspace-demo-dot" /><span>Sample workspace. Changes stay in this browser.</span><button onClick={onSignOut}>Exit demo <ArrowUpRight size={12} /></button></div>}
+      <main id="portal-content" tabIndex={-1} inert={mobileOpen} className="main-content workspace-content"><div className="content-wrap"><div className="workspace-page" key={location.pathname}>{children}</div></div></main>
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation" inert={mobileOpen}>{navigation.filter((item) => ["/", "/projects", "/deliverables", "/messages"].includes(item.path)).map(({label,path,icon:Icon}) => <Link key={path} to={path} aria-current={(path === "/" ? location.pathname === "/" : location.pathname.startsWith(path)) ? "page" : undefined} className={(path === "/" ? location.pathname === "/" : location.pathname.startsWith(path)) ? "mobile-nav-active" : ""}><Icon size={19} /><span>{label === "Overview" ? "Home" : label === "Deliverables" ? "Review" : label}</span></Link>)}<button aria-label="Open all navigation" onClick={() => setMobileOpen(true)}><Menu size={19} /><span>More</span></button></nav>
     </div>
   );
 }
-
-

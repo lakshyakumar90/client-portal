@@ -1,365 +1,51 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, Check, CheckCircle2, Clock3, FileCheck2, FileText, MoreHorizontal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, CheckCircle2, Clock3, FileCheck2, FileText, FolderKanban, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { PortalWorkspace } from "../types";
-import { PageHeading } from "../components/PortalUi";
+import { PageHeading, Status } from "../components/PortalUi";
 import { DeliverableRow } from "../components/DeliverableRow";
 import { date } from "../lib/presentation";
 
 export function Overview({ workspace }: { workspace: PortalWorkspace }) {
   const navigate = useNavigate();
-  const [activeProjectId, setActiveProjectId] = useState(
-    workspace.projects[0]?.id ?? "",
-  );
-  const activeProject =
-    workspace.projects.find((p) => p.id === activeProjectId) ??
-    workspace.projects[0];
-  const actions = workspace.deliverables.filter(
-    (d) => d.status === "published",
-  );
-  const projectDeliverables = workspace.deliverables.filter(
-    (d) => d.project_id === activeProject?.id,
-  );
-  const nextMilestone = workspace.milestones
-    .filter(
-      (m) =>
-        m.project_id === activeProject?.id &&
-        m.approved_count < m.deliverable_count,
-    )
-    .sort((a, b) => a.position - b.position)[0];
+  const [selected, setSelected] = useState(workspace.projects[0]?.id ?? "");
+  const project = workspace.projects.find((item) => item.id === selected) ?? workspace.projects[0];
+  const reviews = workspace.deliverables.filter((item) => item.status === "published");
+  const shared = workspace.deliverables.filter((item) => item.project_id === project?.id);
+  const approved = shared.filter((item) => item.status === "approved").length;
+  const milestones = workspace.milestones.filter((item) => item.project_id === project?.id).sort((a,b) => a.position - b.position);
+  const next = milestones.find((item) => item.approved_count < item.deliverable_count);
+  const latest = [...workspace.deliverables].sort((a,b) => (b.published_at ?? "").localeCompare(a.published_at ?? "")).slice(0,4);
+  const report = workspace.reports[0];
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
-  return (
-    <>
-      <PageHeading
-        title={`Good morning, ${workspace.contact_name.split(" ")[0]}`}
-        description="Here’s what’s moving across your projects."
-        action={
-          <button
-            className="button button-outline heading-action"
-            onClick={() => navigate("/projects")}
-          >
-            All projects <ArrowRight size={15} />
-          </button>
-        }
-      />
-      <section className="overview-layout">
-        <div className="main-column">
-          <section className="project-feature">
-            <div className="feature-top">
-              <div>
-                <div className="feature-label">
-                  <span className="live-pulse" /> PROJECT IN FOCUS
-                </div>
-                <h2>{activeProject?.name ?? "Your workspace is ready"}</h2>
-                <p>
-                  {activeProject
-                    ? `${projectDeliverables.length} shared deliverables · ${workspace.milestones.filter((m) => m.project_id === activeProject.id).length} milestones`
-                    : "Your project team will share updates here."}
-                </p>
-              </div>
-              <button
-                className="feature-open"
-                onClick={() =>
-                  activeProject && navigate(`/projects/${activeProject.id}`)
-                }
-                aria-label="Open project"
-              >
-                <ArrowUpRight size={19} />
-              </button>
-            </div>
-            <div className="feature-progress">
-              <div className="feature-progress-head">
-                <span>Delivery progress</span>
-                <b>
-                  {projectDeliverables.length
-                    ? Math.round(
-                        (projectDeliverables.filter(
-                          (d) => d.status === "approved",
-                        ).length /
-                          projectDeliverables.length) *
-                          100,
-                      )
-                    : 0}
-                  %
-                </b>
-              </div>
-              <div className="progress-track">
-                <span
-                  style={{
-                    width: `${projectDeliverables.length ? Math.round((projectDeliverables.filter((d) => d.status === "approved").length / projectDeliverables.length) * 100) : 0}%`,
-                  }}
-                />
-              </div>
-              <div className="progress-caption">
-                <span>
-                  {
-                    projectDeliverables.filter((d) => d.status === "approved")
-                      .length
-                  }{" "}
-                  approved
-                </span>
-                <span>{projectDeliverables.length} shared deliverables</span>
-              </div>
-            </div>
-            <div className="feature-bottom">
-              <div className="milestone-teaser">
-                <span className="mini-icon">
-                  <CalendarDays size={16} />
-                </span>
-                <span>
-                  <small>NEXT MILESTONE</small>
-                  <b>{nextMilestone?.title ?? "All caught up"}</b>
-                </span>
-                <span className="milestone-date">
-                  {nextMilestone ? "In progress" : "✓"}
-                </span>
-              </div>
-              <div className="feature-project-select">
-                {workspace.projects.map((project, i) => (
-                  <button
-                    key={project.id}
-                    aria-label={`Show ${project.name}`}
-                    title={project.name}
-                    className={
-                      project.id === activeProject?.id ? "selected" : ""
-                    }
-                    onClick={() => setActiveProjectId(project.id)}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </section>
-          <section className="section-block">
-            <div className="section-heading">
-              <div>
-                <h2>Your project timeline</h2>
-                <p>Milestones and shared work, in one view.</p>
-              </div>
-              <button
-                className="button button-text"
-                onClick={() =>
-                  navigate(
-                    activeProject
-                      ? `/projects/${activeProject.id}`
-                      : "/projects",
-                  )
-                }
-              >
-                View timeline <ArrowRight size={15} />
-              </button>
-            </div>
-            <div className="milestone-list">
-              {workspace.milestones
-                .filter((m) => m.project_id === activeProject?.id)
-                .map((milestone, index, all) => {
-                  const done =
-                    milestone.deliverable_count > 0 &&
-                    milestone.approved_count === milestone.deliverable_count;
-                  const current =
-                    !done &&
-                    all.findIndex(
-                      (m) => m.approved_count < m.deliverable_count,
-                    ) === index;
-                  return (
-                    <div
-                      className={`milestone-row${done ? " milestone-done" : ""}${current ? " milestone-current" : ""}`}
-                      key={milestone.id}
-                    >
-                      <div className="milestone-line">
-                        <span className="milestone-node">
-                          {done ? (
-                            <Check size={13} />
-                          ) : current ? (
-                            <span />
-                          ) : (
-                            index + 1
-                          )}
-                        </span>
-                      </div>
-                      <div className="milestone-copy">
-                        <div className="milestone-title-line">
-                          <b>{milestone.title}</b>
-                          <span>
-                            {done
-                              ? "Complete"
-                              : current
-                                ? "In progress"
-                                : "Upcoming"}
-                          </span>
-                        </div>
-                        <div className="milestone-subline">
-                          <span>
-                            {milestone.approved_count} of{" "}
-                            {milestone.deliverable_count} deliverables approved
-                          </span>
-                        </div>
-                        <div className="mini-progress">
-                          <span
-                            style={{
-                              width: `${milestone.deliverable_count ? (milestone.approved_count / milestone.deliverable_count) * 100 : 0}%`,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          </section>
-          <section className="section-block">
-            <div className="section-heading">
-              <div>
-                <h2>Recently shared</h2>
-                <p>Latest deliverables from your team.</p>
-              </div>
-              <button
-                className="button button-text"
-                onClick={() => navigate("/deliverables")}
-              >
-                All deliverables <ArrowRight size={15} />
-              </button>
-            </div>
-            <div className="recent-list">
-              {workspace.deliverables
-                .slice()
-                .sort((a, b) =>
-                  (b.published_at ?? "").localeCompare(a.published_at ?? ""),
-                )
-                .slice(0, 3)
-                .map((item) => (
-                  <DeliverableRow
-                    key={item.id}
-                    item={item}
-                    onClick={() => navigate(`/deliverables/${item.id}`)}
-                  />
-                ))}
-            </div>
-          </section>
-        </div>
-        <aside className="side-column">
-          <section className="awaiting-panel">
-            <div className="side-heading">
-              <span className="side-icon side-icon-blue">
-                <FileCheck2 size={17} />
-              </span>
-              <span>
-                <h2>Waiting on you</h2>
-                <small>
-                  {actions.length
-                    ? `${actions.length} item${actions.length > 1 ? "s" : ""} ready to review`
-                    : "You’re all caught up"}
-                </small>
-              </span>
-              <span className="action-count">{actions.length}</span>
-            </div>
-            {actions.length ? (
-              <div className="awaiting-list">
-                {actions.slice(0, 3).map((item) => (
-                  <button
-                    className="awaiting-item"
-                    key={item.id}
-                    onClick={() => navigate(`/deliverables/${item.id}`)}
-                  >
-                    <span className="awaiting-thumb">
-                      <FileText size={18} />
-                    </span>
-                    <span className="awaiting-text">
-                      <b>{item.title}</b>
-                      <small>{item.project_name}</small>
-                      <small className="awaiting-time">
-                        <Clock3 size={12} /> Shared {date(item.published_at)}
-                      </small>
-                    </span>
-                    <ArrowUpRight size={16} />
-                  </button>
-                ))}
-                <button
-                  className="awaiting-footer"
-                  onClick={() => navigate("/deliverables")}
-                >
-                  Review all <ArrowRight size={14} />
-                </button>
-              </div>
-            ) : (
-              <div className="all-caught-up">
-                <span>
-                  <CheckCircle2 size={24} />
-                </span>
-                <b>Nothing needs your attention</b>
-                <p>We’ll let you know when new work is ready for review.</p>
-              </div>
-            )}
-          </section>
-          <section className="next-panel">
-            <div className="side-heading">
-              <span className="side-icon side-icon-yellow">
-                <CalendarDays size={17} />
-              </span>
-              <span>
-                <h2>Next milestone</h2>
-                <small>Project progress</small>
-              </span>
-            </div>
-            <div className="upcoming-date">
-              <div className="date-tile">
-                <CheckCircle2 size={22} />
-              </div>
-              <div>
-                <b>{nextMilestone?.title ?? "No milestones in progress"}</b>
-                <span>
-                  {activeProject?.name ?? "Your team will share updates here."}
-                </span>
-              </div>
-            </div>
-          </section>
-          <section className="report-panel">
-            <div className="report-top">
-              <span className="side-icon side-icon-green">
-                <FileText size={16} />
-              </span>
-              <span className="report-month">LATEST UPDATE</span>
-              <MoreHorizontal size={17} />
-            </div>
-            <h3>{workspace.reports[0]?.title ?? "Project updates"}</h3>
-            <p>
-              {workspace.reports[0]?.body.slice(0, 124) ??
-                "Your team’s published reports will appear here."}
-              {workspace.reports[0] ? "…" : ""}
-            </p>
-            <div className="report-bottom">
-              <span>
-                {workspace.reports[0]
-                  ? date(workspace.reports[0].published_at, {
-                      month: "short",
-                      day: "numeric",
-                    })
-                  : "No reports yet"}
-              </span>
-              <button
-                className="button button-text"
-                onClick={() => navigate("/reports")}
-              >
-                Read update <ArrowRight size={14} />
-              </button>
-            </div>
-          </section>
-          <section className="contact-panel">
-            <span className="contact-avatar">OP</span>
-            <div>
-              <small>YOUR PROJECT TEAM</small>
-              <b>Here when you need us</b>
-              <Link to="/support">
-                Send us a note <ArrowUpRight size={13} />
-              </Link>
-            </div>
-            <ArrowDownRight size={15} className="contact-corner" />
-          </section>
-        </aside>
+  return <>
+    <PageHeading title={`${greeting}, ${workspace.contact_name.split(" ")[0]}`} description="Your work, feedback and next steps. All in one place." action={<Link className="button button-outline" to="/messages"><MessageCircle size={15} />Message your team</Link>} />
+    <div className="overview-workbench">
+      <section className="workspace-panel overview-review" aria-labelledby="needs-review-title">
+        <div className="workspace-panel-heading"><div className="workspace-section-title"><FileCheck2 size={17} /><h2 id="needs-review-title">Needs your review</h2><span className="workspace-count">{reviews.length}</span></div><Link to="/deliverables" className="workspace-text-link">View all <ArrowUpRight size={14} /></Link></div>
+        <p className="workspace-panel-intro">{reviews.length ? "Your feedback keeps the next stage moving." : "You’re all caught up. We’ll share new work here."}</p>
+        {reviews.length ? <div className="workspace-review-list">{reviews.slice(0,4).map((item) => <Link className="workspace-review-item" key={item.id} to={`/deliverables/${item.id}`}><span className="workspace-file-icon"><FileText size={19}/></span><div><b>{item.title}</b><span>{item.project_name}</span></div><span className="workspace-version">v{item.version}</span><span className="workspace-review-action">Review <ArrowRight size={14}/></span></Link>)}</div> : <div className="workspace-clear-state"><CheckCircle2 size={28}/><b>No decisions waiting on you</b><p>See your latest shared work below.</p></div>}
+        <div className="workspace-panel-foot"><Clock3 size={14}/><span>Review the current version, then approve or leave feedback.</span></div>
       </section>
-    </>
-  );
+      <section className="workspace-panel overview-project" aria-label="Project progress">
+        <div className="workspace-panel-heading"><div className="workspace-section-title"><FolderKanban size={17}/><h2>Project in focus</h2></div>{project && <Link to={`/projects/${project.id}`} className="workspace-icon-link" aria-label="Open project"><ArrowUpRight size={17}/></Link>}</div>
+        {workspace.projects.length > 1 ? <select className="workspace-project-picker" aria-label="Project in focus" value={project?.id ?? ""} onChange={(event) => setSelected(event.target.value)}>{workspace.projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select> : <h3 className="workspace-project-name">{project?.name ?? "Your workspace is ready"}</h3>}
+        <div className="workspace-project-status"><Status tone={project?.status === "completed" ? "green" : "blue"}>{project?.status.replaceAll("_"," ") ?? "Waiting for shared work"}</Status></div>
+        <div className="workspace-progress-label"><span>Shared deliverables approved</span><b>{approved}<span> / {shared.length}</span></b></div>
+        <div className="workspace-segment-progress" role="img" aria-label={`${approved} of ${shared.length} shared deliverables approved`}>{Array.from({length:Math.min(12,Math.max(shared.length,1))},(_,index) => <span key={index} className={index < (shared.length > 12 ? Math.round(approved / shared.length * 12) : approved) ? "is-complete" : ""}/>)}</div>
+        <div className="workspace-next-stage"><span className="workspace-stage-icon"><Clock3 size={16}/></span><div><small>Next delivery stage</small><b>{next?.title ?? (shared.length ? "All shared stages reviewed" : "Your team will share the next stage")}</b></div></div>
+      </section>
+      <section className="workspace-panel overview-deliveries">
+        <div className="workspace-panel-heading"><div className="workspace-section-title"><FileText size={17}/><h2>Recently shared</h2></div><Link to="/deliverables" className="workspace-text-link">All deliverables <ArrowUpRight size={14}/></Link></div>
+        {latest.length ? <div className="recent-list">{latest.map((item) => <DeliverableRow key={item.id} item={item} onClick={() => navigate(`/deliverables/${item.id}`)}/>)}</div> : <div className="workspace-inline-empty">Deliverables will appear here when your team publishes them.</div>}
+      </section>
+      <section className="workspace-panel overview-milestones">
+        <div className="workspace-panel-heading"><div className="workspace-section-title"><Clock3 size={17}/><h2>Delivery stages</h2></div><Link to="/timeline" className="workspace-text-link">Timeline <ArrowUpRight size={14}/></Link></div>
+        <div className="workspace-stage-list">{milestones.length ? milestones.map((item,index) => { const complete = item.deliverable_count > 0 && item.approved_count === item.deliverable_count; const current = item.id === next?.id; return <Link key={item.id} to={`/projects/${item.project_id}`} className={`workspace-stage-row${complete ? " is-complete" : ""}${current ? " is-current" : ""}`}><span className="workspace-stage-node">{complete ? <Check size={13}/> : index+1}</span><div><b>{item.title}</b><small>{complete ? "Shared work approved" : current ? "In progress" : "Upcoming"}</small></div><span>{item.approved_count}/{item.deliverable_count}</span></Link>; }) : <p className="workspace-inline-empty">Your team will share delivery stages here.</p>}</div>
+      </section>
+    </div>
+    <section className="workspace-update-bar"><span className="workspace-file-icon"><FileText size={18}/></span><div><b>{report?.title ?? "Project updates"}</b><p>{report ? `${date(report.published_at,{month:"short",day:"numeric"})} — ${report.body.slice(0,110)}${report.body.length > 110 ? "…" : ""}` : "Published project reports will appear here."}</p></div><Link to="/reports" className="button button-outline">{report ? "Read update" : "View reports"}<ArrowUpRight size={14}/></Link></section>
+  </>;
 }
-
-

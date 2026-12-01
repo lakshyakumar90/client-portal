@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { CollectionWorkspace } from "../components/CollectionWorkspace";
 import { ArrowRight, CalendarDays, FileCheck2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { PortalWorkspace } from "../types";
@@ -6,13 +8,17 @@ import { date } from "../lib/presentation";
 
 export function TimelinePage({ workspace }: { workspace: PortalWorkspace }) {
   const navigate = useNavigate();
-  const review = workspace.deliverables.filter(
+  const [search, setSearch] = useState('');
+  const [projectFilter, setProjectFilter] = useState('all');
+  const project = workspace.projects.some((item) => item.id === projectFilter) ? projectFilter : 'all';
+  const visibleDeliverables = workspace.deliverables.filter((item) => (project === 'all' || item.project_id === project) && `${item.title} ${item.project_name}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const review = visibleDeliverables.filter(
     (item) => item.status === "published",
   );
-  const approved = workspace.deliverables.filter(
+  const approved = visibleDeliverables.filter(
     (item) => item.status === "approved",
   );
-  const remaining = workspace.deliverables.filter(
+  const remaining = visibleDeliverables.filter(
     (item) => item.status === "client_changes_requested",
   );
   const groups = [
@@ -41,6 +47,7 @@ export function TimelinePage({ workspace }: { workspace: PortalWorkspace }) {
         title="Project timeline"
         description="See what needs your review, what’s approved, and what’s still in progress."
       />
+      <CollectionWorkspace search={search} onSearch={setSearch} searchLabel="Search timeline" placeholder="Search shared work…" activeCount={Number(project !== 'all')} filters={<label>Project<select aria-label="Filter timeline by project" value={project} onChange={(event) => setProjectFilter(event.target.value)}><option value="all">All projects</option>{workspace.projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}>
       <div className="timeline-groups">
         {groups.map((group) => (
           <section className="timeline-group" key={group.title}>
@@ -98,6 +105,7 @@ export function TimelinePage({ workspace }: { workspace: PortalWorkspace }) {
           </div>
         </div>
         {workspace.milestones
+          .filter((item) => project === "all" || item.project_id === project)
           .slice()
           .sort(
             (a, b) =>
@@ -124,6 +132,7 @@ export function TimelinePage({ workspace }: { workspace: PortalWorkspace }) {
             </div>
           ))}
       </section>
+      </CollectionWorkspace>
     </>
   );
 }

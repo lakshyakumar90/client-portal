@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, CheckCircle2, CircleHelp, Eye, EyeOff, LayoutDashboard, LockKeyhole, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, CircleHelp, Eye, EyeOff, LayoutDashboard, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import type React from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -107,35 +107,6 @@ export function AuthScreen({
 
   return (
     <main className="auth-page">
-      <div className="auth-art" aria-hidden="true">
-        <div className="auth-art-top">
-          <Mark />
-        </div>
-        <div className="art-note note-one">
-          <span className="note-dot dot-green" /> Brand foundations{" "}
-          <small>Approved · Sep 18</small>
-        </div>
-        <div className="art-note note-two">
-          <span className="note-dot dot-blue" /> Homepage design{" "}
-          <small>Ready for your review</small>
-        </div>
-        <div className="art-orbit orbit-one" />
-        <div className="art-orbit orbit-two" />
-        <div className="auth-art-copy">
-          <span className="art-label">
-            <Sparkles size={14} /> A clearer view of the work
-          </span>
-          <h1>
-            Good work,
-            <br />
-            beautifully <em>in sync.</em>
-          </h1>
-          <p>
-            Your project updates, milestones, and deliverables — all in one
-            thoughtful place.
-          </p>
-        </div>
-      </div>
       <section className="auth-panel">
         <div className="auth-mobile-brand">
           <Mark />
@@ -236,7 +207,7 @@ export function AuthScreen({
           )}
           {!showRecovery && (
             <div className="demo-divider">
-              <span>OR EXPLORE THE PORTAL</span>
+              <span>Or explore the portal</span>
             </div>
           )}
           {!showRecovery && (
@@ -350,6 +321,3 @@ export function PasswordSetup({
     </main>
   );
 }
-
-
-

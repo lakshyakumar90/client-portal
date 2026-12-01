@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { demoWorkspace, readDemoState, writeDemoState } from '../data/demo'
+import { demoWorkspace, readDemoState, writeDemoState, readDemoChatMessages, writeDemoChatMessages } from '../data/demo'
 import type { PortalWorkspace, PortalSupportTicket } from '../types'
 
 export type PortalMode = 'demo' | 'live'
@@ -57,6 +57,13 @@ export async function submitDecision(
       ? { ...item, status: decision, client_response_note: decision === 'client_changes_requested' ? reason.trim() : null }
       : item)
     writeDemoState({ deliverables })
+    const item = workspace.deliverables.find((row) => row.id === deliverableId)
+    if (item) writeDemoChatMessages([...readDemoChatMessages(), {
+      id: crypto.randomUUID(), sender_profile_id: 'demo-client', body: decision === 'approved' ? 'Approved this deliverable.' : reason.trim(),
+      created_at: new Date().toISOString(), author_name: workspace.contact_name, attachments: [],
+      event_kind: decision === 'approved' ? 'deliverable_approved' : 'deliverable_changes_requested',
+      related_deliverable_id: item.id, related_version: item.version, deliverable_title: item.title, project_name: item.project_name,
+    }])
     return loadDemoWorkspace()
   }
   if (!client) throw new Error('Supabase is not configured.')

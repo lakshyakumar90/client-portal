@@ -35,6 +35,7 @@ export function DeliverableRow({
           {item.project_name} <span>·</span> {relative(item.published_at)}
         </small>
       </span>
+      <span className="deliverable-row-version">v{item.version}</span>
       {status}
       <ArrowRight size={15} className="row-arrow" />
     </button>

@@ -4,7 +4,7 @@ export const date = (
 ) =>
   value
     ? new Intl.DateTimeFormat("en", options).format(
-        new Date(`${value.slice(0, 10)}T12:00:00`),
+        new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value),
       )
     : "";
 

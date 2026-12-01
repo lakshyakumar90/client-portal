@@ -1,3 +1,4 @@
+import { CollectionWorkspace } from "../components/CollectionWorkspace";
 import { ArrowRight, Download, ExternalLink, FileText } from "lucide-react";
 import { useState } from "react";
 import type { PortalMode } from "../lib/workspace";
@@ -16,6 +17,10 @@ export function ReportsPage({
   const [expandedReport, setExpandedReport] = useState<string | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState("");
+  const [search, setSearch] = useState('');
+  const [projectFilter, setProjectFilter] = useState('all');
+  const project = workspace.projects.some((item) => item.id === projectFilter) ? projectFilter : 'all';
+  const visibleReports = workspace.reports.filter((item) => (project === 'all' || item.project_id === project) && `${item.title} ${item.project_name ?? ''} ${item.body}`.toLowerCase().includes(search.trim().toLowerCase()));
   async function openReportAttachment(
     file: PortalWorkspace["reports"][number]["attachments"][number],
     reportBody: string,
@@ -79,9 +84,10 @@ export function ReportsPage({
         title="Project updates"
         description="Progress notes your team has published for you."
       />
-      {workspace.reports.length ? (
+      <CollectionWorkspace search={search} onSearch={setSearch} searchLabel="Search reports" placeholder="Search project updates…" activeCount={Number(project !== 'all')} filters={<label>Project<select aria-label="Filter reports by project" value={project} onChange={(event) => setProjectFilter(event.target.value)}><option value="all">All projects</option>{workspace.projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}>
+      {visibleReports.length ? (
         <div className="reports-grid">
-          {workspace.reports.map((report, i) => {
+          {visibleReports.map((report, i) => {
             const expanded = expandedReport === report.id;
             return (
               <article
@@ -171,10 +177,11 @@ export function ReportsPage({
         </div>
       ) : (
         <EmptyState
-          title="Your project updates will appear here"
-          body="When your team publishes a report, you’ll find it here."
+          title={search || project !== "all" ? "No matching updates" : "Your project updates will appear here"}
+          body={search || project !== "all" ? "Try another search or clear the project filter." : "When your team publishes a report, you’ll find it here."}
         />
       )}
+      </CollectionWorkspace>
     </>
   );
 }

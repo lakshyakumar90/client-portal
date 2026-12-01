@@ -47,6 +47,20 @@ export const demoWorkspace: PortalWorkspace = {
 
 const STORE_KEY = 'ophanim-client-portal-demo-v1'
 
+export interface DemoChatMessage {
+  id: string; sender_profile_id: string; body: string; created_at: string; author_name: string;
+  attachments: { id: string; file_name: string; mime_type: string | null; size_bytes: number; storage_path: string; bucket: string }[];
+  event_kind?: string; related_deliverable_id?: string | null; related_version?: number | null;
+  deliverable_title?: string | null; project_name?: string | null; pinned_at?: string | null;
+  pinned_by?: string | null; pinned_by_name?: string;
+}
+
+const starterChat: DemoChatMessage[] = [
+  { id: 'demo-manager-1', sender_profile_id: 'demo-manager', body: 'Hi Eva, the new homepage direction is ready for your review. I’ve pinned the key handoff note so it’s easy to find later.', created_at: new Date(Date.now() - 3_600_000).toISOString(), author_name: 'Maya · Project manager', attachments: [], pinned_at: new Date(Date.now() - 3_500_000).toISOString(), pinned_by: 'demo-manager', pinned_by_name: 'Maya Chen' },
+  { id: 'demo-comment-1', sender_profile_id: 'demo-manager', body: 'Could we see the hero with the shorter headline too?', created_at: '2026-10-02T11:15:00Z', author_name: 'Maya Chen · Project manager', attachments: [], event_kind: 'deliverable_comment', related_deliverable_id: 'del-4', related_version: 2, deliverable_title: 'Homepage design', project_name: 'Brand and digital experience' },
+  { id: 'demo-review-1', sender_profile_id: 'demo-client', body: 'Approved this deliverable.', created_at: '2026-10-01T14:30:00Z', author_name: 'Eva Robinson', attachments: [], event_kind: 'deliverable_approved', related_deliverable_id: 'del-1', related_version: 2, deliverable_title: 'Brand direction and moodboard', project_name: 'Brand and digital experience' },
+]
+
 export function readDemoState(): Partial<Pick<PortalWorkspace, 'deliverables' | 'support_tickets'>> | null {
   try {
     const stored = localStorage.getItem(STORE_KEY)
@@ -56,8 +70,27 @@ export function readDemoState(): Partial<Pick<PortalWorkspace, 'deliverables' | 
   }
 }
 
+export function readDemoChatMessages(): DemoChatMessage[] {
+  try {
+    const stored = localStorage.getItem(STORE_KEY)
+    const messages = stored ? (JSON.parse(stored) as { chat_messages?: DemoChatMessage[] }).chat_messages : null
+    return messages ?? starterChat
+  } catch { return starterChat }
+}
+
+export function writeDemoChatMessages(chatMessages: DemoChatMessage[]) {
+  try {
+    const stored = localStorage.getItem(STORE_KEY)
+    const state = stored ? JSON.parse(stored) as Record<string, unknown> : {}
+    localStorage.setItem(STORE_KEY, JSON.stringify({ ...state, chat_messages: chatMessages }))
+  } catch { /* Keep the demo usable if browser storage is unavailable. */ }
+}
+
 export function writeDemoState(state: Partial<Pick<PortalWorkspace, 'deliverables' | 'support_tickets'>>) {
-  localStorage.setItem(STORE_KEY, JSON.stringify({ ...(readDemoState() ?? {}), ...state }))
+  try {
+    const stored = localStorage.getItem(STORE_KEY)
+    localStorage.setItem(STORE_KEY, JSON.stringify({ ...(stored ? JSON.parse(stored) as Record<string, unknown> : {}), ...state }))
+  } catch { /* Demo actions remain available when storage is disabled. */ }
 }
 
 export function resetDemoState() {
