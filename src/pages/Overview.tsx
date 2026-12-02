@@ -22,6 +22,12 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
 
   return <>
     <PageHeading title={`${greeting}, ${workspace.contact_name.split(" ")[0]}`} description="Your work, feedback and next steps. All in one place." action={<Link className="button button-outline" to="/messages"><MessageCircle size={15} />Message your team</Link>} />
+    <dl className="portal-analytics-band" aria-label="Company workspace totals">
+      <div><dt>Projects</dt><dd>{workspace.projects.length}</dd></div>
+      <div><dt>Shared deliverables</dt><dd>{workspace.deliverables.length}</dd></div>
+      <div><dt>Awaiting your review</dt><dd>{reviews.length}</dd></div>
+      <div><dt>Published reports</dt><dd>{workspace.reports.length}</dd></div>
+    </dl>
     <div className="overview-workbench">
       <section className="workspace-panel overview-review" aria-labelledby="needs-review-title">
         <div className="workspace-panel-heading"><div className="workspace-section-title"><FileCheck2 size={17} /><h2 id="needs-review-title">Needs your review</h2><span className="workspace-count">{reviews.length}</span></div><Link to="/deliverables" className="workspace-text-link">View all <ArrowUpRight size={14} /></Link></div>

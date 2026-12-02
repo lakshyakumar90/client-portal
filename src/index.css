@@ -688,8 +688,7 @@ a {
 }
 .button-primary {
     background: var(--action);
-    color: white;
-    box-shadow: 0 5px 12px rgba(49, 89, 231, 0.13);
+    color: var(--action-ink);
 }
 .button-primary:hover {
     background: var(--action);
@@ -924,9 +923,9 @@ a {
     cursor: pointer;
 }
 .feature-project-select button.selected {
-    border-color: #3159e7;
+    border-color: var(--action);
     background: var(--action);
-    color: white;
+    color: var(--action-ink);
 }
 .section-block {
     padding: 19px 20px;
