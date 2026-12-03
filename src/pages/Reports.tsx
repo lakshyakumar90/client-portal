@@ -1,3 +1,4 @@
+import { PublishedAnalytics } from "../components/PublishedAnalytics";
 import { CollectionWorkspace } from "../components/CollectionWorkspace";
 import { ArrowRight, Download, ExternalLink, FileText } from "lucide-react";
 import { useState } from "react";
@@ -85,6 +86,7 @@ export function ReportsPage({
         description="Progress notes your team has published for you."
       />
       <CollectionWorkspace search={search} onSearch={setSearch} searchLabel="Search reports" placeholder="Search project updates…" activeCount={Number(project !== 'all')} filters={<label>Project<select aria-label="Filter reports by project" value={project} onChange={(event) => setProjectFilter(event.target.value)}><option value="all">All projects</option>{workspace.projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}>
+      <PublishedAnalytics workspace={workspace} projectId={project} />
       {visibleReports.length ? (
         <div className="reports-grid">
           {visibleReports.map((report, i) => {

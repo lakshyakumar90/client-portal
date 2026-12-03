@@ -1,58 +1,132 @@
-# Client portal design
+---
+name: Ophanim client workspace
+description: Compact navigation and quiet record planes around client review decisions
+colors:
+  canvas: "#f5f5f8"
+  surface: "#fff"
+  ink: "#22242d"
+  muted: "#626878"
+  line: "#e6e7ed"
+  blue: "#4264df"
+  blue-weak: "#eef1ff"
+  nav-active: "#252832"
+  primary-hover: "#3657cf"
+  status-green-bg: "#edf7f1"
+  status-green-text: "#38734e"
+  status-blue-bg: "#eff2ff"
+  status-blue-text: "#405bb4"
+  status-yellow-bg: "#fff7df"
+  status-yellow-text: "#8b6922"
+typography:
+  headline:
+    fontFamily: "DM Sans Variable, DM Sans, Arial, sans-serif"
+    fontSize: "clamp(23px, 2vw, 28px)"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-.03em"
+  body:
+    fontFamily: "DM Sans Variable, DM Sans, Arial, sans-serif"
+    fontSize: "12px"
+  label:
+    fontFamily: "DM Sans Variable, DM Sans, Arial, sans-serif"
+    fontSize: "11px"
+    fontWeight: 500
+rounded:
+  badge: "5px"
+  control: "6px"
+  filter: "9px"
+  record: "10px"
+  panel: "12px"
+  dialog: "12px"
+spacing:
+  control-gap: "8px"
+  collection-row-gap: "14px"
+  collection-column-gap: "18px"
+  desktop-gutter: "28px"
+components:
+  button-primary:
+    backgroundColor: "{colors.blue}"
+    textColor: "#fff"
+    rounded: "{rounded.control}"
+    padding: "8px 12px"
+  button-outline:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.control}"
+  record-plane:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.record}"
+  filter-rail:
+    backgroundColor: "{colors.surface}"
+    width: "210px"
+    rounded: "{rounded.filter}"
+---
+# Design System: Ophanim client workspace
 
-Status: design direction for the client-only portal. Reference: the user's attached light CRM dashboard image. This file describes the portal's design, not the internal CRM's theme.
+## Overview
 
-## Purpose and visual character
+**Creative North Star: "The compact working frame"**
 
-The portal should help a client answer four questions at a glance: What is underway? What is coming next? What has been delivered? What needs my response? It should feel composed, calm, and attentive, with the reference image's airy editorial dashboard, soft blue-to-cream background, rounded modular panels, compact top navigation, and selective cobalt, cyan, yellow and near-black accents. Use a light theme only; there is no dark-mode toggle or dark variant.
+A compact operating frame around the real work. The user-selected Tanjim FlowAI video and CloseCRM references establish pale lavender-neutral canvas, quiet white planes, dense navigation, thin separators and restrained blue actions. Ophanim's existing logo and DM Sans remain the identity.
 
-The reference image is visual guidance, not a data model. Its sales pipeline, revenue counters, contact profile, and internal task schedule do not belong in the client portal. Replace them with delivery status, milestones, reports, and client support tickets from the CRM.
+The client workspace gives review decisions and published work room to breathe. This is a light-only application; its shell and collection grammar relate to the CRM without exposing internal work.
+
+**Key Characteristics:**
+- Compact contextual navigation
+- Search, optional filter rail and uninterrupted record plane
+- Charcoal selected navigation; blue primary actions
+- Quick, subtle motion with reduced-motion alternatives
+
+This scan replaces the obsolete design direction as part of the user-authorized redesign (2026-10-29). Sources: `src/workspace.css` (final cascade), `src/index.css` (font and inherited base styles), `src/components/PortalShell.tsx`, `src/components/CollectionWorkspace.tsx`, `src/components/FilterSegments.tsx`, `src/components/DeliverableRow.tsx`, `src/pages/Deliverables.tsx`; durable identity constraints: `PRODUCT.md`; selected direction: `.impeccable/surfaces/workspace.md`. Reference analysis is recorded in `../react-frontend/docs/workspace-video-reference.md`.
+
+Inspected `.impeccable/review/deliverables-desktop.png` and `deliverables-mobile.png`; additional drawer and review captures are in the same directory. These captures use portal demo content. They demonstrate layout and sample interactions, not authenticated company scope or live authorization.
+
+## Colors
+
+Primary blue identifies consequential actions and interactive emphasis. Pale lavender neutrals separate canvas, content and borders without a decorative wash. Frontmatter values are normative and come from the shipping screen cascade.
+
+**The Action Blue Rule.** Keep blue for action and emphasis; selected sidebar rows use the final charcoal treatment.
+
+The portal uses light surfaces only. Green, blue, yellow and neutral status tints pair with explicit labels. Legacy theme colors in `src/index.css` are not the workspace palette.
+
+## Typography
+
+Use DM Sans Variable with DM Sans/Arial/sans-serif fallbacks. Headings are restrained and medium-weight; compact body and metadata text support scanning. Page headings reduce to 25px on mobile. Section titles are 14px and project/review headings are 18px. Mobile search and text inputs use 16px to avoid input zoom.
 
 ## Layout
 
-- **Desktop frame:** full-height light canvas, centered content with generous outer margins. A compact brand/header row carries the Ophanim identity, primary navigation, notifications only when backed by real events, and account menu. A quiet left rail may hold icon shortcuts at wide widths, echoing the reference without making unlabeled icons the sole navigation.
-- **Overview grid:** a broad main column for the project/milestone story and a narrower side column for the contact's next action and communication. The most prominent element is the current project delivery panel, not a generic KPI row. Cards have soft 20–28 px radii, subtle borders and no heavy shadows.
-- **Project detail:** project title/status at top; ordered milestone progress below; each milestone expands to published deliverables. Do not show CRM start dates, target dates, or milestone due dates.
-- **Deliverable detail:** readable content area plus a stable action panel for approval or revision request, version, published date, attachments, and conversation. A reason field is required for a revision request.
-- **Mobile:** header compresses to brand, notifications and account; primary navigation becomes a labeled bottom bar or accessible menu. Cards form one column, milestone details remain fully readable, and decision controls remain visible without horizontal scrolling.
-- **Timeline page:** keep the reference's compact, information-rich rhythm in a readable light layout. Put “Needs review” first and “Approved” second. Place requested changes and the milestone schedule after those two sections so active client decisions stay prominent.
-- **Client messages:** provide a dedicated private client/project-manager conversation with live message updates and a typing cue. Keep it separate from support requests and the CRM's staff-only conversation. Reuse the exact CRM brand mark and DM Sans Variable heading face.
+Desktop navigation is fixed at 218px, narrowing to 202px at 1120px. The fixed header is 61px; demo mode adds a 33px banner. Content has 28px horizontal gutters and a 1536px maximum width. At 760px and below, navigation becomes a left drawer (min(290px,86vw)), the header becomes 56px, and a labeled five-item bottom bar reserves safe-area space. Content uses 18px horizontal gutters.
 
-## Design tokens
+Collections use a 210px optional filter rail above 760px, with 14px row and 18px column gaps. The rail is sticky at 115px and scrolls internally. On mobile, filters use a native modal dialog (min(330px,100vw - 30px)) with a Show results control and focus returned to the toggle. Search moves to the first row; the four status segments become a two-column grid. Deliverable tables reflow into stacked record rows with version beside project metadata; desktop date/project columns are selectively hidden. Review detail becomes one column with sticky links to comments and decisions; those links account for the demo banner.
 
-| Token | Direction |
-| --- | --- |
-| Canvas | Pale blue-gray `#EDF2F7`, with a restrained blue-to-warm wash only across the overview background |
-| Surface | Warm white `#FAFBF9` and cool pale blue `#E9F0F7` |
-| Ink | Deep charcoal `#172127`; secondary `#5E6A70` |
-| Primary | Cobalt `#3159E7` for actions and ready-for-review emphasis |
-| Secondary accents | Cyan `#4C9BB3`, warm yellow `#F4E85A`, near-black `#172127` used sparingly for status or feature cards |
-| Border | `#DCE4E8`, 1 px; avoid decorative dividers within every card |
-| Radius | 12 px controls, 20 px cards, 28 px major panels, full pills for small status labels |
-| Spacing | 4 px base; common steps 8, 12, 16, 24, 32, 48 px |
-| Typography | DM Sans, matching the CRM's existing font; 28–36 px page headings, 16–18 px section titles, 16 px body text, and a 12 px minimum for labels and metadata |
+## Elevation & Depth
 
-Color never communicates status alone. Status pills include text and a consistent icon or shape. The yellow accent is reserved for a small number of items needing attention and must use dark ink for contrast.
+Resting panels and record planes are flat, separated by fill and thin borders. Shadows distinguish floating menus, sheets and dialogs. Menus use `0 16px 40px rgb(35 40 70 / 13%)`; the filter drawer uses `12px 0 40px rgb(20 25 50 / 14%)` and a 4px blurred backdrop.
 
-## Components and content
+**The Flat Record Rule.** Record planes stay outlined and flat; elevation belongs to temporary overlays.
 
-- **Project card:** real project name, plain-language stage, and number of client-visible items. Avoid internal owner/assignee, dates, and internal task count.
-- **Milestone row:** ordered number, title only when client-safe, and a visible progress state. Completion reflects approved published deliverables under the CRM's milestone logic; avoid claiming completion from an empty milestone.
-- **Deliverable tile:** title, project, published date when available, version, type and a clear state label such as “Ready for your review”, “Changes requested”, or “Approved”. Never show internal due dates. If a status has no publication date, omit the date.
-- **Next action panel:** one prominent decision or response at a time, with direct link to its detail. Never show invented metrics, revenue, or fake activity.
-- **Report card:** reporting month, title, project when applicable, published date, and any private files attached to the published report.
-- **Support:** create requests and read the message history of tickets created by the signed-in client contact. Replies return to the CRM support queue; internal project chat and internal notes stay private.
-- **Messages:** show only client-facing chat messages for the active company. A live indicator, sender names, local timestamps, and ephemeral typing feedback make the conversation feel immediate; this page is not the support ticket queue.
-- **Account panel:** signed-in contact and company. Show a company switcher only for contacts with multiple authorized links.
+## Shapes
 
-## States and interaction
+Use the extracted corner hierarchy: small status labels, 6px controls, moderately rounded collection/filter planes and softly cornered panels. Avoid restoring the superseded 20–28px major-card language. Avatars remain circular; tabs and compact row actions use smaller corners appropriate to their density.
 
-- A first-time company with no published work gets a purposeful empty state explaining that approved work will appear here; provide a contact/support route only when available.
-- Loading uses skeleton shapes that match the final layout. Errors show a retry action. A stale or offline state keeps previously loaded data labeled as such, disables decisions, and provides manual refresh.
-- Publish and unpublish changes update lists after refetch; pending approval actions are disabled during submission. Stale-version responses explain that the work changed and prompt a refresh.
-- Confirm an approval before submitting. Requesting changes opens a focused dialog with a required reason and clear submission result.
-- Focus indicators remain visible; dialogs trap focus and close with Escape; all card actions have accessible labels. Touch targets are at least 44 px. Respect reduced motion; use only subtle transitions for expand/collapse and state changes.
+## Components
 
-## Acceptance for the visual build
+Buttons use compact blue primary, white outlined and quiet variants; portal primary hover is the extracted primary-hover token. Controls are 36px by default and main touch controls grow to 42px on mobile. Search has a neutral stroke, a blue focus border and pale 3px focus outline.
 
-At 1440 px, the first viewport must show a recognizable project delivery story and one clear client action, with the reference's airy modular rhythm. At 390 px, navigation, project status, and action remain legible without clipping. Both views use the same light palette. Every visible figure and activity item comes from authorized data or is explicitly labeled sample data in a development preview.
+Navigation uses labeled icons, company context and a persistent account footer. Its selected item is charcoal with white text; counts remain small and legible. Status labels use restrained tinted backgrounds, a thin current-color border and explicit text.
+
+Panels group distinct review or progress content. Record collections share `CollectionWorkspace`; `FilterSegments` exposes pressed state and a moving desktop indicator. Deliverable record planes have 40px header rows and 15px cell padding.
+
+Review controls in `src/pages/Deliverables.tsx` confirm approval inline before submission. Request a change reveals an inline form, requiring a trimmed reason of at least 5 characters and limiting input to 1,000 characters. Preserve version checks and stale/pending handling in the application data flow. Published content and attachments remain the main reading surface; a review panel holds the decision, version and history. Never substitute internal tasks for client-visible progress.
+
+Controls respond in 120ms. Route content enters once in 200ms with a slight fade and 5px vertical movement. Tabs move in 180ms; disclosures use 160ms. Use `cubic-bezier(.16,1,.3,1)` for entry. Reduced motion removes spatial entry, tab movement and active-button translation; do not add decorative motion.
+
+## Do's and Don'ts
+
+- Do retain the Ophanim logo, DM Sans and blue primary actions.
+- Do reuse collection controls and preserve visible search when filters close.
+- Do pair status color with readable text and preserve keyboard focus.
+- Do preserve existing business actions, permissions, dates and URLs.
+
+- Don't restore the obsolete large rounded cards or gradient dashboard world.
+- Don't add camera zoom, looping decoration or shadows to resting record planes.
+- Don't infer authenticated access or authorization from demo or fixture screenshots.

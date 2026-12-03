@@ -1,0 +1,355 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-29T10:24:30.968720+00:00",
+  "title": "Design System: Ophanim client workspace",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "tonalRamp": [
+          "oklch(15% 0.0040 286.33)",
+          "oklch(26% 0.0040 286.33)",
+          "oklch(38% 0.0040 286.33)",
+          "oklch(49% 0.0040 286.33)",
+          "oklch(61% 0.0040 286.33)",
+          "oklch(72% 0.0040 286.33)",
+          "oklch(84% 0.0040 286.33)",
+          "oklch(95% 0.0040 286.33)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.88)",
+          "oklch(26% 0.0000 89.88)",
+          "oklch(38% 0.0000 89.88)",
+          "oklch(49% 0.0000 89.88)",
+          "oklch(61% 0.0000 89.88)",
+          "oklch(72% 0.0000 89.88)",
+          "oklch(84% 0.0000 89.88)",
+          "oklch(95% 0.0000 89.88)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0171 275.32)",
+          "oklch(26% 0.0171 275.32)",
+          "oklch(38% 0.0171 275.32)",
+          "oklch(49% 0.0171 275.32)",
+          "oklch(61% 0.0171 275.32)",
+          "oklch(72% 0.0171 275.32)",
+          "oklch(84% 0.0171 275.32)",
+          "oklch(95% 0.0171 275.32)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [
+          "oklch(15% 0.0263 269.17)",
+          "oklch(26% 0.0263 269.17)",
+          "oklch(38% 0.0263 269.17)",
+          "oklch(49% 0.0263 269.17)",
+          "oklch(61% 0.0263 269.17)",
+          "oklch(72% 0.0263 269.17)",
+          "oklch(84% 0.0263 269.17)",
+          "oklch(95% 0.0263 269.17)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "tonalRamp": [
+          "oklch(15% 0.0081 278.63)",
+          "oklch(26% 0.0081 278.63)",
+          "oklch(38% 0.0081 278.63)",
+          "oklch(49% 0.0081 278.63)",
+          "oklch(61% 0.0081 278.63)",
+          "oklch(72% 0.0081 278.63)",
+          "oklch(84% 0.0081 278.63)",
+          "oklch(95% 0.0081 278.63)"
+        ]
+      },
+      "blue": {
+        "role": "primary",
+        "displayName": "Blue",
+        "tonalRamp": [
+          "oklch(15% 0.1913 267.86)",
+          "oklch(26% 0.1913 267.86)",
+          "oklch(38% 0.1913 267.86)",
+          "oklch(49% 0.1913 267.86)",
+          "oklch(61% 0.1913 267.86)",
+          "oklch(72% 0.1913 267.86)",
+          "oklch(84% 0.1913 267.86)",
+          "oklch(95% 0.1913 267.86)"
+        ]
+      },
+      "blue-weak": {
+        "role": "neutral",
+        "displayName": "Blue Weak",
+        "tonalRamp": [
+          "oklch(15% 0.0190 276.35)",
+          "oklch(26% 0.0190 276.35)",
+          "oklch(38% 0.0190 276.35)",
+          "oklch(49% 0.0190 276.35)",
+          "oklch(61% 0.0190 276.35)",
+          "oklch(72% 0.0190 276.35)",
+          "oklch(84% 0.0190 276.35)",
+          "oklch(95% 0.0190 276.35)"
+        ]
+      },
+      "nav-active": {
+        "role": "neutral",
+        "displayName": "Nav Active",
+        "tonalRamp": [
+          "oklch(15% 0.0190 272.01)",
+          "oklch(26% 0.0190 272.01)",
+          "oklch(38% 0.0190 272.01)",
+          "oklch(49% 0.0190 272.01)",
+          "oklch(61% 0.0190 272.01)",
+          "oklch(72% 0.0190 272.01)",
+          "oklch(84% 0.0190 272.01)",
+          "oklch(95% 0.0190 272.01)"
+        ]
+      },
+      "primary-hover": {
+        "role": "neutral",
+        "displayName": "Primary Hover",
+        "tonalRamp": [
+          "oklch(15% 0.1892 267.39)",
+          "oklch(26% 0.1892 267.39)",
+          "oklch(38% 0.1892 267.39)",
+          "oklch(49% 0.1892 267.39)",
+          "oklch(61% 0.1892 267.39)",
+          "oklch(72% 0.1892 267.39)",
+          "oklch(84% 0.1892 267.39)",
+          "oklch(95% 0.1892 267.39)"
+        ]
+      },
+      "status-green-bg": {
+        "role": "neutral",
+        "displayName": "Status Green Bg",
+        "tonalRamp": [
+          "oklch(15% 0.0132 159.92)",
+          "oklch(26% 0.0132 159.92)",
+          "oklch(38% 0.0132 159.92)",
+          "oklch(49% 0.0132 159.92)",
+          "oklch(61% 0.0132 159.92)",
+          "oklch(72% 0.0132 159.92)",
+          "oklch(84% 0.0132 159.92)",
+          "oklch(95% 0.0132 159.92)"
+        ]
+      },
+      "status-green-text": {
+        "role": "neutral",
+        "displayName": "Status Green Text",
+        "tonalRamp": [
+          "oklch(15% 0.0860 154.35)",
+          "oklch(26% 0.0860 154.35)",
+          "oklch(38% 0.0860 154.35)",
+          "oklch(49% 0.0860 154.35)",
+          "oklch(61% 0.0860 154.35)",
+          "oklch(72% 0.0860 154.35)",
+          "oklch(84% 0.0860 154.35)",
+          "oklch(95% 0.0860 154.35)"
+        ]
+      },
+      "status-blue-bg": {
+        "role": "neutral",
+        "displayName": "Status Blue Bg",
+        "tonalRamp": [
+          "oklch(15% 0.0177 275.64)",
+          "oklch(26% 0.0177 275.64)",
+          "oklch(38% 0.0177 275.64)",
+          "oklch(49% 0.0177 275.64)",
+          "oklch(61% 0.0177 275.64)",
+          "oklch(72% 0.0177 275.64)",
+          "oklch(84% 0.0177 275.64)",
+          "oklch(95% 0.0177 275.64)"
+        ]
+      },
+      "status-blue-text": {
+        "role": "neutral",
+        "displayName": "Status Blue Text",
+        "tonalRamp": [
+          "oklch(15% 0.1444 268.13)",
+          "oklch(26% 0.1444 268.13)",
+          "oklch(38% 0.1444 268.13)",
+          "oklch(49% 0.1444 268.13)",
+          "oklch(61% 0.1444 268.13)",
+          "oklch(72% 0.1444 268.13)",
+          "oklch(84% 0.1444 268.13)",
+          "oklch(95% 0.1444 268.13)"
+        ]
+      },
+      "status-yellow-bg": {
+        "role": "neutral",
+        "displayName": "Status Yellow Bg",
+        "tonalRamp": [
+          "oklch(15% 0.0325 91.66)",
+          "oklch(26% 0.0325 91.66)",
+          "oklch(38% 0.0325 91.66)",
+          "oklch(49% 0.0325 91.66)",
+          "oklch(61% 0.0325 91.66)",
+          "oklch(72% 0.0325 91.66)",
+          "oklch(84% 0.0325 91.66)",
+          "oklch(95% 0.0325 91.66)"
+        ]
+      },
+      "status-yellow-text": {
+        "role": "neutral",
+        "displayName": "Status Yellow Text",
+        "tonalRamp": [
+          "oklch(15% 0.0964 82.07)",
+          "oklch(26% 0.0964 82.07)",
+          "oklch(38% 0.0964 82.07)",
+          "oklch(49% 0.0964 82.07)",
+          "oklch(61% 0.0964 82.07)",
+          "oklch(72% 0.0964 82.07)",
+          "oklch(84% 0.0964 82.07)",
+          "oklch(95% 0.0964 82.07)"
+        ]
+      }
+    },
+    "shadows": [
+      {
+        "name": "resting-panel",
+        "value": "none",
+        "purpose": "Flat record and content planes."
+      },
+      {
+        "name": "overlay",
+        "value": "0 16px 40px rgb(35 40 70 / 13%)",
+        "purpose": "Temporary floating surfaces."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fast",
+        "value": "120ms",
+        "purpose": "Control state feedback."
+      },
+      {
+        "name": "route-enter",
+        "value": "200ms",
+        "purpose": "Single page-content entry."
+      },
+      {
+        "name": "entry-ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Subtle entry and tab movement."
+      },
+      {
+        "name": "tab-slide",
+        "value": "180ms",
+        "purpose": "Moving selected tab indicator."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-max",
+        "value": "760px"
+      },
+      {
+        "name": "compact-controls-max",
+        "value": "760px"
+      },
+      {
+        "name": "gutter-reduction-max",
+        "value": "1120px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Compact action with hover, focus and active feedback.",
+      "html": "<button class=\"ds-button\">Approve deliverable</button>",
+      "css": ".ds-button{font-family:\"DM Sans Variable\",\"DM Sans\",Arial,sans-serif;font-size:12px;min-height:36px;padding:8px 12px;border-radius:6px;font-weight:500;border:1px solid var(--blue,#4264df);background:var(--blue,#4264df);color:#fff;cursor:pointer;transition:background-color 120ms,color 120ms}.ds-button:hover{background:color-mix(in srgb,var(--blue,#4264df),var(--ink,#22242d) 8%)}.ds-button:active{translate:0 1px}.ds-button:disabled{opacity:.5;cursor:default}.ds-button:focus-visible,.ds-input:focus-visible,.ds-nav:focus-visible{outline:2px solid var(--blue,#4264df);outline-offset:2px}@media(prefers-reduced-motion:reduce){.ds-button:active{translate:none}}"
+    },
+    {
+      "name": "Outline button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Compact action with hover, focus and active feedback.",
+      "html": "<button class=\"ds-button\">Approve deliverable</button>",
+      "css": ".ds-button{font-family:\"DM Sans Variable\",\"DM Sans\",Arial,sans-serif;font-size:12px;min-height:36px;padding:8px 12px;border-radius:6px;font-weight:500;border:1px solid var(--line,#e6e7ed);background:var(--surface,#fff);color:var(--ink,#22242d);cursor:pointer;transition:background-color 120ms,color 120ms}.ds-button:hover{background:var(--canvas,#f5f5f8)}.ds-button:active{translate:0 1px}.ds-button:disabled{opacity:.5;cursor:default}.ds-button:focus-visible,.ds-input:focus-visible,.ds-nav:focus-visible{outline:2px solid var(--blue,#4264df);outline-offset:2px}@media(prefers-reduced-motion:reduce){.ds-button:active{translate:none}}"
+    },
+    {
+      "name": "Search input",
+      "kind": "input",
+      "description": "Search remains visible when the filter rail closes.",
+      "html": "<input class=\"ds-input\" type=\"search\" aria-label=\"Search records\" placeholder=\"Search records\u2026\">",
+      "css": ".ds-input{font-family:\"DM Sans Variable\",\"DM Sans\",Arial,sans-serif;font-size:12px;min-height:36px;padding:6px 10px;border:1px solid var(--line,#e6e7ed);border-radius:6px;color:var(--ink,#22242d);background:var(--surface,#fff)}.ds-button:focus-visible,.ds-input:focus-visible,.ds-nav:focus-visible{outline:2px solid var(--blue,#4264df);outline-offset:2px}"
+    },
+    {
+      "name": "Selected navigation",
+      "kind": "nav",
+      "description": "Charcoal current-page row with a readable label.",
+      "html": "<a class=\"ds-nav\" href=\"#records\" aria-current=\"page\">Deliverables</a>",
+      "css": ".ds-nav{font-family:\"DM Sans Variable\",\"DM Sans\",Arial,sans-serif;font-size:12px;display:flex;align-items:center;min-height:34px;padding:0 9px;border:1px solid transparent;border-radius:6px;text-decoration:none;background:#252832;color:#fff}.ds-nav:hover{filter:brightness(1.1)}.ds-button:focus-visible,.ds-input:focus-visible,.ds-nav:focus-visible{outline:2px solid var(--blue,#4264df);outline-offset:2px}"
+    },
+    {
+      "name": "Status label",
+      "kind": "chip",
+      "description": "Text and tint communicate state together.",
+      "html": "<span class=\"ds-chip\">Approved</span>",
+      "css": ".ds-chip{font-family:\"DM Sans Variable\",\"DM Sans\",Arial,sans-serif;font-size:12px;display:inline-flex;font-size:10px;font-weight:500;padding:2px 6px;border-radius:5px;background:#edf7f1;color:#38734e;border:1px solid color-mix(in srgb,currentColor,transparent 85%)}"
+    },
+    {
+      "name": "Record plane",
+      "kind": "card",
+      "refersTo": "record-plane",
+      "description": "A single outlined plane with quiet row separators.",
+      "html": "<section class=\"ds-record\"><div class=\"ds-row\">Brand guidelines <span>Ready for review</span></div><div class=\"ds-row\">Website delivery <span>In progress</span></div></section>",
+      "css": ".ds-record{font-family:\"DM Sans Variable\",\"DM Sans\",Arial,sans-serif;font-size:12px;background:var(--surface,#fff);color:var(--ink,#22242d);border:1px solid var(--line,#e6e7ed);border-radius:10px;overflow:hidden}.ds-row{display:flex;justify-content:space-between;gap:18px;padding:15px;border-bottom:1px solid var(--line,#e6e7ed)}.ds-row:last-child{border:0}.ds-row span{color:var(--muted,#626878)}.ds-row:hover{background:var(--canvas,#f5f5f8)}"
+    },
+    {
+      "name": "Filter rail",
+      "kind": "custom",
+      "refersTo": "filter-rail",
+      "description": "Optional desktop rail; mobile uses a modal drawer in the application.",
+      "html": "<aside class=\"ds-filter\"><b>Filters</b><label>Status<select><option>All statuses</option><option>Needs review</option></select></label></aside>",
+      "css": ".ds-filter{font-family:\"DM Sans Variable\",\"DM Sans\",Arial,sans-serif;font-size:12px;width:186px;padding:12px;background:var(--surface,#fff);color:var(--ink,#22242d);border:1px solid var(--line,#e6e7ed);border-radius:9px}.ds-filter b{display:block;padding-bottom:10px;border-bottom:1px solid var(--line,#e6e7ed)}.ds-filter label{display:grid;gap:7px;margin-top:14px;font-size:11px}.ds-filter select{min-height:36px;padding:7px;border:1px solid var(--line,#e6e7ed);border-radius:6px;background:var(--canvas,#f5f5f8);color:var(--ink,#22242d)}.ds-filter select:focus-visible{outline:2px solid var(--blue,#4264df);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The compact working frame",
+    "overview": "A compact operating frame around the real work. The user-selected Tanjim FlowAI video and CloseCRM references establish pale lavender-neutral canvas, quiet white planes, dense navigation, thin separators and restrained blue actions. Ophanim's existing logo and DM Sans remain the identity.\n\nThe client workspace gives review decisions and published work room to breathe. This is a light-only application; its shell and collection grammar relate to the CRM without exposing internal work.",
+    "keyCharacteristics": [
+      "Compact contextual navigation",
+      "Search, optional filter rail and uninterrupted record plane",
+      "Charcoal selected navigation; blue primary actions",
+      "Quick, subtle motion with reduced-motion alternatives"
+    ],
+    "rules": [
+      {
+        "name": "The Action Blue Rule",
+        "body": "Keep blue for action and emphasis; selected sidebar rows use the final charcoal treatment.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat Record Rule",
+        "body": "Record planes stay outlined and flat; elevation belongs to temporary overlays.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do retain the Ophanim logo, DM Sans and blue primary actions.",
+      "Do reuse collection controls and preserve visible search when filters close.",
+      "Do pair status color with readable text and preserve keyboard focus.",
+      "Do preserve existing business actions, permissions, dates and URLs."
+    ],
+    "donts": [
+      "Don't restore the obsolete large rounded cards or gradient dashboard world.",
+      "Don't add camera zoom, looping decoration or shadows to resting record planes.",
+      "Don't infer authenticated access or authorization from demo or fixture screenshots."
+    ]
+  }
+}

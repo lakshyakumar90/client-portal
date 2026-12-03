@@ -360,7 +360,7 @@ input, textarea { caret-color: var(--blue); }
 .workspace-project-record > svg { color: var(--muted); }
 @media (max-width: 1120px) { .workspace-project-list-head,.workspace-project-record { grid-template-columns: minmax(170px,2fr) 100px minmax(70px,1fr) 18px; gap: 12px; } .workspace-project-list-head > span:nth-child(3),.workspace-project-record-shared { display: none; } }
 @media (max-width: 760px) { .workspace-project-list-head { display: none; } .workspace-project-record { grid-template-columns: minmax(0,1fr) auto; padding: 18px; gap: 15px; } .workspace-project-record-title { grid-column: 1/-1; } .workspace-project-record-progress { grid-column: 1/-1; } .workspace-project-record > svg { grid-column: 2; grid-row: 2; } .deliverable-row-version { display: none; } }
-.auth-page { display: grid; place-items: center; min-height: 100dvh; padding: 32px 20px; background: var(--subtle); }
+.auth-page { display: flex; align-items: center; justify-content: center; min-height: 100dvh; padding: 32px 20px; background: var(--subtle); }
 .auth-page .auth-panel { display: block; width: min(100%,430px); min-height: 0; padding: 32px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .auth-page .auth-mobile-brand { display: block; margin-bottom: 30px; }
 .auth-page .auth-form-wrap { width: 100%; max-width: none; }

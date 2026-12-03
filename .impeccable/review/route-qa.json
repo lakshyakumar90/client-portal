@@ -1,0 +1,125 @@
+{
+  "mode": "demo",
+  "routes": [
+    {
+      "documentWidth": 1271,
+      "heading": "Good afternoon, Eva",
+      "path": "/",
+      "width": 1280
+    },
+    {
+      "documentWidth": 1280,
+      "heading": "Your projects",
+      "path": "/projects",
+      "width": 1280
+    },
+    {
+      "documentWidth": 1271,
+      "heading": "Brand and digital experience",
+      "path": "/projects/project-brand",
+      "width": 1280
+    },
+    {
+      "documentWidth": 1271,
+      "heading": "Deliverables",
+      "path": "/deliverables",
+      "width": 1280
+    },
+    {
+      "documentWidth": 1271,
+      "heading": "Homepage design",
+      "path": "/deliverables/del-4",
+      "width": 1280
+    },
+    {
+      "documentWidth": 1271,
+      "heading": "Project timeline",
+      "path": "/timeline",
+      "width": 1280
+    },
+    {
+      "documentWidth": 1280,
+      "heading": "Project updates",
+      "path": "/reports",
+      "width": 1280
+    },
+    {
+      "documentWidth": 1280,
+      "heading": "Support",
+      "path": "/support",
+      "width": 1280
+    },
+    {
+      "documentWidth": 1280,
+      "heading": "Account settings",
+      "path": "/account",
+      "width": 1280
+    },
+    {
+      "documentWidth": 1271,
+      "heading": "Messages",
+      "path": "/messages",
+      "width": 1280
+    },
+    {
+      "documentWidth": 381,
+      "heading": "Good afternoon, Eva",
+      "path": "/",
+      "width": 390
+    },
+    {
+      "documentWidth": 390,
+      "heading": "Your projects",
+      "path": "/projects",
+      "width": 390
+    },
+    {
+      "documentWidth": 381,
+      "heading": "Brand and digital experience",
+      "path": "/projects/project-brand",
+      "width": 390
+    },
+    {
+      "documentWidth": 381,
+      "heading": "Deliverables",
+      "path": "/deliverables",
+      "width": 390
+    },
+    {
+      "documentWidth": 381,
+      "heading": "Homepage design",
+      "path": "/deliverables/del-4",
+      "width": 390
+    },
+    {
+      "documentWidth": 381,
+      "heading": "Project timeline",
+      "path": "/timeline",
+      "width": 390
+    },
+    {
+      "documentWidth": 381,
+      "heading": "Project updates",
+      "path": "/reports",
+      "width": 390
+    },
+    {
+      "documentWidth": 381,
+      "heading": "Support",
+      "path": "/support",
+      "width": 390
+    },
+    {
+      "documentWidth": 390,
+      "heading": "Account settings",
+      "path": "/account",
+      "width": 390
+    },
+    {
+      "documentWidth": 381,
+      "heading": "Messages",
+      "path": "/messages",
+      "width": 390
+    }
+  ]
+}

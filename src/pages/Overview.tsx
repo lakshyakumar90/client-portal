@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Check, CheckCircle2, Clock3, FileCheck2, FileText, FolderKanban, MessageCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, CheckCircle2, Clock3, FileCheck2, FileText, FolderKanban, LifeBuoy, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { PortalWorkspace } from "../types";
@@ -17,6 +17,7 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
   const next = milestones.find((item) => item.approved_count < item.deliverable_count);
   const latest = [...workspace.deliverables].sort((a,b) => (b.published_at ?? "").localeCompare(a.published_at ?? "")).slice(0,4);
   const report = workspace.reports[0];
+  const openTickets = workspace.support_tickets.filter((item) => item.status !== "resolved" && item.status !== "closed");
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
@@ -53,5 +54,6 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
       </section>
     </div>
     <section className="workspace-update-bar"><span className="workspace-file-icon"><FileText size={18}/></span><div><b>{report?.title ?? "Project updates"}</b><p>{report ? `${date(report.published_at,{month:"short",day:"numeric"})} — ${report.body.slice(0,110)}${report.body.length > 110 ? "…" : ""}` : "Published project reports will appear here."}</p></div><Link to="/reports" className="button button-outline">{report ? "Read update" : "View reports"}<ArrowUpRight size={14}/></Link></section>
+    <section className="workspace-update-bar" aria-label="Support and team communication"><span className="workspace-file-icon"><LifeBuoy size={18}/></span><div><b>{openTickets.length ? `${openTickets.length} open support ${openTickets.length === 1 ? "request" : "requests"}` : "Support & team communication"}</b><p>{openTickets.length ? `Latest: ${openTickets[0].subject} (${openTickets[0].status.replaceAll("_", " ")})` : "No open support requests. Message your team or open a request anytime."}</p></div><Link to="/support" className="button button-outline">{openTickets.length ? "View support" : "Open support"}<ArrowUpRight size={14}/></Link></section>
   </>;
 }
