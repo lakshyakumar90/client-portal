@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import { resetDemoState } from "./data/demo";
 import { supabase } from "./lib/supabase";
@@ -12,6 +12,7 @@ import { ClientWorkspace } from "./features/ClientWorkspace";
 export default function App() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const location = useLocation();
   const signingOut = useRef(false);
   const demoEnabled = import.meta.env.DEV || import.meta.env.VITE_ENABLE_PORTAL_DEMO === "true";
   const previewDemo =
@@ -99,16 +100,23 @@ export default function App() {
   const exit = async (message = "") => {
     if (signingOut.current) return;
     signingOut.current = true;
-    if (supabase && session) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
-    localStorage.removeItem("ophanim-client-portal-mode");
-    if (mode === "demo") resetDemoState();
-    setAuthError(message);
-    setMode(null);
-    setSession(null);
-    queryClient.clear();
-    setRecoverySession(false);
-    navigate("/sign-in", { replace: true });
-    signingOut.current = false;
+    const hadLiveSession = Boolean(supabase && session);
+    try {
+      localStorage.removeItem("ophanim-client-portal-mode");
+      if (mode === "demo") resetDemoState();
+      document.body.style.overflow = "";
+      setAuthError(message);
+      setMode(null);
+      setSession(null);
+      setRecoverySession(false);
+      queryClient.clear();
+      navigate("/sign-in", { replace: true });
+      if (supabase && hadLiveSession) {
+        await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+      }
+    } finally {
+      signingOut.current = false;
+    }
   };
   const startDemo = () => {
     if (!demoEnabled) return;
@@ -132,28 +140,19 @@ export default function App() {
     return (
       <PasswordSetup recovery onComplete={() => setRecoverySession(false)} />
     );
-  if (mode === "live" && !session)
-    return (
-      <AuthScreen
-        initialError={authError}
-        onDemo={startDemo}
-        onLive={setSession}
-      />
-    );
-  if (mode === "demo")
+  if (mode === "demo") {
+    if (location.pathname === "/sign-in") return <Navigate to="/" replace />;
     return (
       <ClientWorkspace
         key="demo"
         mode="demo"
         session={null}
-        onExit={() => {
-          resetDemoState();
-          localStorage.removeItem("ophanim-client-portal-mode");
-          setMode(null);
-        }}
+        onExit={() => void exit()}
       />
     );
-  if (session)
+  }
+  if (session) {
+    if (location.pathname === "/sign-in") return <Navigate to="/" replace />;
     return (
       <ClientWorkspace
         key={session.user.id}
@@ -162,15 +161,25 @@ export default function App() {
         onExit={exit}
       />
     );
+  }
   return (
-    <AuthScreen
-      initialError={authError}
-      onDemo={startDemo}
-      onLive={(next) => {
-        setAuthError("");
-        setSession(next);
-        setMode("live");
-      }}
-    />
+    <Routes>
+      <Route
+        path="/sign-in"
+        element={
+          <AuthScreen
+            initialError={authError}
+            onDemo={startDemo}
+            onLive={(next) => {
+              setAuthError("");
+              setSession(next);
+              setMode("live");
+              navigate("/", { replace: true });
+            }}
+          />
+        }
+      />
+      <Route path="*" element={<Navigate to="/sign-in" replace />} />
+    </Routes>
   );
 }

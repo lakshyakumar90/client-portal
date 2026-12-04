@@ -1,11 +1,12 @@
 /* Ophanim editorial workspace */
 :root {
-  --subtle: #f5f5f7; --action: #141414; --action-ink: #fff; --nav-active: #141414; --analytics-band: #f8f6f1; --analytics-line: #e8e6e1; --danger: #b84242; --danger-weak: #fff1f0; --warning-ink: #8b6922;
-  --canvas: #fff; --surface: #fff; --ink: #141414; --muted: #6b6e75;
-  --line: #ececef; --blue: #2563eb; --blue-weak: #eef1ff; --radius: 12px;
-  --shadow: 0 14px 36px rgb(34 36 45 / 8%);
-  --motion-fast: 120ms; --motion-enter: 200ms; --motion-ease: cubic-bezier(.16,1,.3,1);
-  --workspace-nav-width: 240px;
+  --subtle: #f1f4fb; --action: #4f46e5; --action-ink: #fff; --nav-active: #4f46e5; --analytics-band: #f6f7fc; --analytics-line: #e2e6f3; --danger: #e11d48; --danger-weak: #ffe4e6; --warning-ink: #b45309;
+  --canvas: #f8faff; --surface: rgba(255, 255, 255, 0.92); --ink: #0f172a; --muted: #64748b;
+  --line: #e2e8f0; --blue: #4f46e5; --blue-weak: #eef2ff; --radius: 14px;
+  --gold: #d97706; --gold-weak: #fef3c7; --emerald: #059669; --emerald-weak: #d1fae5; --sky: #0284c7; --sky-weak: #e0f2fe; --rose: #e11d48; --rose-weak: #ffe4e6;
+  --shadow: 0 14px 36px rgb(79 70 229 / 8%);
+  --motion-fast: 140ms; --motion-enter: 220ms; --motion-ease: cubic-bezier(.16,1,.3,1);
+  --workspace-nav-width: 248px;
 }
 body { background: var(--canvas); color: var(--ink); font-variant-numeric: tabular-nums; }
 ::selection { background: var(--blue-weak); color: var(--blue); }
@@ -28,7 +29,9 @@ input, textarea { caret-color: var(--blue); }
 .workspace-sidebar nav { gap: 4px; }
 .workspace-sidebar .nav-item { min-height: 37px; margin: 0; gap: 10px; padding: 8px 10px; border: 1px solid transparent; border-radius: 6px; color: var(--muted); font-size: 12px; font-weight: 500; transition: color var(--motion-fast), background-color var(--motion-fast), border-color var(--motion-fast); }
 .workspace-sidebar .nav-item:hover { background: var(--subtle); color: var(--ink); }
-.workspace-sidebar .nav-item.nav-active { background: var(--blue-weak); color: var(--blue); border-color: var(--line); box-shadow: none; }
+.workspace-shell .nav-item.nav-active { background: transparent; color: var(--blue); border-color: transparent; box-shadow: none; font-weight: 600; }
+.workspace-nav-pill { position: absolute; inset: 0; border-radius: 9px; background: var(--blue-weak); border: 1px solid color-mix(in srgb, var(--blue), transparent 72%); z-index: 0; }
+.workspace-sidebar .nav-item > *:not(.workspace-nav-pill) { position: relative; z-index: 1; }
 .workspace-sidebar .nav-active::before { content: none; }
 .workspace-sidebar .workspace-nav-count { margin-left: auto; background: var(--blue-weak); color: var(--blue); padding: 2px 6px; border-radius: 4px; font-size: 10px; line-height: 1.4; }
 .workspace-sidebar-bottom { margin-top: auto; padding-top: 44px; }
@@ -466,11 +469,12 @@ input, textarea { caret-color: var(--blue); }
 .workspace-sidebar .nav-active .workspace-nav-count { background: color-mix(in srgb,var(--nav-active),var(--action-ink) 18%); color: var(--action-ink); }
 
 :root[data-theme='dark'] {
-  --canvas: #0a0a0a; --surface: #141414; --ink: #fff; --muted: #a1a1aa; --analytics-band: #111; --analytics-line: #262626;
-  --line: #262626; --subtle: #1e1e1e; --blue: #9cb2ff; --blue-weak: #222b49;
-  --action: #fff; --action-ink: #141414; --nav-active: #fff; --green: #8bd4b3; --green-weak: #193028;
-  --yellow: #efce76; --yellow-weak: #342d1b; --warning-ink: #efce76; --danger: #f5a19c; --danger-weak: #392323; --teal: #7cc4d1;
-  --shadow: 0 14px 36px rgb(0 0 0 / 28%);
+  --canvas: #070b14; --surface: rgba(17, 24, 39, 0.88); --ink: #f8fafc; --muted: #94a3b8; --analytics-band: #0f172a; --analytics-line: #1e293b;
+  --line: rgba(148, 163, 184, 0.16); --subtle: #111827; --blue: #818cf8; --blue-weak: rgba(99, 102, 241, 0.16);
+  --action: #6366f1; --action-ink: #fff; --nav-active: #818cf8; --green: #34d399; --green-weak: rgba(16, 185, 129, 0.16);
+  --yellow: #fbbf24; --yellow-weak: rgba(245, 158, 11, 0.16); --warning-ink: #fbbf24; --danger: #fb7185; --danger-weak: rgba(244, 63, 94, 0.16); --teal: #38bdf8;
+  --gold: #fbbf24; --gold-weak: rgba(245, 158, 11, 0.16); --emerald: #34d399; --emerald-weak: rgba(16, 185, 129, 0.16); --sky: #38bdf8; --sky-weak: rgba(56, 189, 248, 0.16); --rose: #fb7185; --rose-weak: rgba(244, 63, 94, 0.16);
+  --shadow: 0 18px 42px rgb(0 0 0 / 42%);
 }
 :root[data-theme='dark'] :is(.workspace-brand img,.auth-mobile-brand img) { filter: brightness(0) invert(.94); }
 .workspace-sidebar .nav-active svg { color: currentColor; }
@@ -543,3 +547,52 @@ input, textarea { caret-color: var(--blue); }
 .auth-remember { display: flex; align-items: center; gap: .5rem; } .auth-remember input { width: auto; }
 .chat-pins details { min-width: 0; width: 100%; } .chat-pins summary { cursor: pointer; } .chat-pins summary svg { display: inline; }
 .support-submit-spinner { animation: support-submit-spin 1s linear infinite; } @keyframes support-submit-spin { to { transform: rotate(1turn); } } @media (prefers-reduced-motion: reduce) { .support-submit-spinner { animation: none; } }
+
+
+/* Colorful & Motion-Rich Portal Polish */
+.workspace-shell .workspace-panel,
+.workspace-shell .project-card,
+.workspace-shell .report-card,
+.workspace-shell .support-compose,
+.workspace-shell .support-ticket {
+  backdrop-filter: blur(10px);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.workspace-shell .workspace-panel:hover,
+.workspace-shell .report-card:hover {
+  border-color: color-mix(in srgb, var(--blue), var(--line) 65%);
+  box-shadow: var(--shadow);
+}
+.workspace-shell .nav-item {
+  position: relative;
+}
+.workspace-shell .workspace-topbar {
+  backdrop-filter: blur(12px);
+}
+.chat-bubble-mine {
+  background: linear-gradient(135deg, #4f46e5, #6d28d9) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 22px rgba(79, 70, 229, 0.22);
+}
+.chat-bubble-mine :is(small, time, .message-pin) {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+.chat-bubble-mine .chat-file {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+.chat-pin-highlight {
+  animation: chat-pin-flash 1.5s ease-out;
+}
+@keyframes chat-pin-flash {
+  0% { box-shadow: 0 0 0 3px var(--blue), 0 0 24px color-mix(in srgb, var(--blue), transparent 55%); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.support-submit-spinner {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, CheckCircle2, LifeBuoy, LoaderCircle, Plus, Search, Send, X } from "lucide-react";
 import { useState } from "react";
 import type React from "react";
@@ -61,7 +62,8 @@ export function SupportPage({
 
   return <>
     <PageHeading title="Support" description="Follow up with your project team and keep every request in context." action={<button className="button button-primary" onClick={() => { setCreating((open) => !open); setError(""); setSuccess("") }}><Plus size={15} />New request</button>} />
-    {creating && <section className="support-create-panel section-card" aria-labelledby="support-create-title">
+    <AnimatePresence>
+    {creating && <motion.section initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }} className="support-create-panel section-card" aria-labelledby="support-create-title">
       <div className="support-panel-heading"><div><h2 id="support-create-title">New support request</h2><p>Share the issue and the project team will reply in this thread.</p></div><button type="button" className="icon-button" aria-label="Close new request" onClick={() => setCreating(false)}><X size={16} /></button></div>
       <form className="support-create-form" onSubmit={(event) => void create(event)}>
         <label>Subject<input value={subject} onChange={(event) => setSubject(event.target.value)} required minLength={3} maxLength={300} placeholder="What can we help with?" /></label>
@@ -70,7 +72,8 @@ export function SupportPage({
         {noticeFor === "create" && error && <p className="form-error" role="alert">{error}</p>}
         <button className="button button-primary" disabled={busy}>{busy ? <LoaderCircle size={14} className="support-submit-spinner" aria-hidden="true" /> : <Send size={14} />}{busy ? "Sending…" : "Send request"}</button>
       </form>
-    </section>}
+    </motion.section>}
+    </AnimatePresence>
     {noticeFor === "created" && success && <p className="support-success" role="status"><CheckCircle2 size={16} />{success}</p>}
     <div className="portal-support-workspace">
       <aside className={`portal-support-inbox${mobileView === "ticket" ? " is-mobile-hidden" : ""}`} aria-label="Support request list">
