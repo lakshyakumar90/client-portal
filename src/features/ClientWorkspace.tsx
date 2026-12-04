@@ -48,15 +48,16 @@ export function ClientWorkspace({
     mode === "live" &&
       Boolean(session?.user.app_metadata?.must_change_password),
   );
+  const workspaceKey = ["portal-workspace", mode, session?.user.id, selectedClientId] as const;
   const workspaceQuery = useQuery({
-    queryKey: ["portal-workspace", mode, session?.user.id, selectedClientId],
+    queryKey: workspaceKey,
     queryFn: () =>
       mode === "demo"
         ? Promise.resolve(loadDemoWorkspace())
         : supabase
           ? loadWorkspace(supabase, selectedClientId)
           : Promise.reject(new Error("Supabase is not configured.")),
-    enabled: mode === "demo" || Boolean(session),
+    enabled: mode === "demo" || (Boolean(session) && !needsPasswordSetup),
     retry: 1,
   });
   useEffect(() => {
@@ -66,7 +67,7 @@ export function ClientWorkspace({
       onExit(clientCredentialError);
   }, [mode, onExit, workspaceQuery.error]);
   const decision = useMutation({
-    mutationFn: ({
+    mutationFn: async ({
       id,
       value,
       reason,
@@ -76,7 +77,7 @@ export function ClientWorkspace({
       reason?: string;
     }) => {
       if (!workspaceQuery.data) throw new Error("Workspace is still loading.");
-      return submitDecision(
+      const data = await submitDecision(
         mode,
         supabase,
         workspaceQuery.data,
@@ -84,12 +85,11 @@ export function ClientWorkspace({
         value,
         reason,
       );
+      return { data, key: workspaceKey };
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData(
-        ["portal-workspace", mode, session?.user.id, selectedClientId],
-        data,
-      );
+    onSuccess: async ({ data, key }) => {
+      await queryClient.cancelQueries({ queryKey: key, exact: true });
+      queryClient.setQueryData(key, data);
       setDecisionError("");
     },
     onError: (error) =>
@@ -113,26 +113,25 @@ export function ClientWorkspace({
         | { type: "reply"; ticketId: string; body: string },
     ) => {
       if (!workspaceQuery.data) throw new Error("Workspace is still loading.");
-      return request.type === "create"
-        ? createSupportTicket(
+      const data = request.type === "create"
+        ? await createSupportTicket(
             mode,
             supabase,
             workspaceQuery.data,
             request.input,
           )
-        : replyToSupportTicket(
+        : await replyToSupportTicket(
             mode,
             supabase,
             workspaceQuery.data,
             request.ticketId,
             request.body,
           );
+      return { data, key: workspaceKey };
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData(
-        ["portal-workspace", mode, session?.user.id, selectedClientId],
-        data,
-      );
+    onSuccess: async ({ data, key }) => {
+      await queryClient.cancelQueries({ queryKey: key, exact: true });
+      queryClient.setQueryData(key, data);
       setDecisionError("");
     },
     onError: (error) =>
@@ -148,15 +147,15 @@ export function ClientWorkspace({
     });
   };
   const workspace = workspaceQuery.data;
-  const workspaceError =
-    decisionError ||
-    (workspaceQuery.error instanceof Error &&
-    !isInvalidSessionError(workspaceQuery.error) &&
-    (workspaceQuery.error as { code?: string }).code !== "42501"
-      ? workspaceQuery.error.message
-      : "");
+  const loadError = workspaceQuery.error;
+  const accessExpired = isInvalidSessionError(loadError) ||
+    (loadError as { code?: string } | null)?.code === "42501";
+  const workspaceError = decisionError || (loadError && !accessExpired
+    ? "Your workspace could not be loaded. Please try again."
+    : "");
   const nextClient = useCallback(
     (id: string) => {
+      setDecisionError("");
       setSelectedClientId(id);
       navigate("/");
       void queryClient.invalidateQueries({
@@ -171,13 +170,13 @@ export function ClientWorkspace({
     return (
       <div className="loading-page">
         <Mark />
-        <span>Opening your workspace…</span>
-        <div className="loading-bar">
-          <i />
-        </div>
+        {!workspaceError && <>
+          <span role="status">Opening your workspace…</span>
+          <div className="loading-bar" aria-hidden="true"><i /></div>
+        </>}
         {workspaceError && (
           <div className="load-error">
-            <p>{workspaceError}</p>
+            <p role="alert">{workspaceError}</p>
             <button
               className="button button-outline"
               onClick={() => void workspaceQuery.refetch()}
