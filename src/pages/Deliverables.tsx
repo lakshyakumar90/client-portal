@@ -251,7 +251,7 @@ export function DeliverableDetail({
               <p>Your project team has shared this deliverable with you.</p>
             )}
           </div>
-          {item.kind === "file" && (
+          {(item.kind === "file" || item.kind === "text" || item.attachments.length > 0) && (
             <div className="attachment-list">
               {item.attachments.length ? (
                 item.attachments.map((file) => (
@@ -291,9 +291,9 @@ export function DeliverableDetail({
                     <FileText size={22} />
                   </span>
                   <div>
-                    <b>File is being prepared</b>
+                    <b>Summary only</b>
                     <small>
-                      Your project team will add the secure download here.
+                      No downloadable file is attached.
                     </small>
                   </div>
                   <Clock3 size={17} />

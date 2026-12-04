@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CheckCircle2, LifeBuoy, Plus, Search, Send, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, LifeBuoy, LoaderCircle, Plus, Search, Send, X } from "lucide-react";
 import { useState } from "react";
 import type React from "react";
 import type { PortalSupportTicket, PortalWorkspace } from "../types";
@@ -68,7 +68,7 @@ export function SupportPage({
         <label>Project<select value={projectId} onChange={(event) => setProjectId(event.target.value)}><option value="">General request</option>{workspace.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
         <label className="support-create-message">Message<textarea value={description} onChange={(event) => setDescription(event.target.value)} required minLength={5} maxLength={5000} rows={3} placeholder="Share the details with your team…" /></label>
         {noticeFor === "create" && error && <p className="form-error" role="alert">{error}</p>}
-        <button className="button button-primary" disabled={busy}><Send size={14} />Send request</button>
+        <button className="button button-primary" disabled={busy}>{busy ? <LoaderCircle size={14} className="support-submit-spinner" aria-hidden="true" /> : <Send size={14} />}{busy ? "Sending…" : "Send request"}</button>
       </form>
     </section>}
     {noticeFor === "created" && success && <p className="support-success" role="status"><CheckCircle2 size={16} />{success}</p>}
@@ -95,7 +95,11 @@ export function SupportPage({
           {selected.status !== "closed" ? <form className="portal-support-reply" onSubmit={(event) => void sendReply(event, selected.id)}><label htmlFor={`reply-${selected.id}`}>Reply to your project team</label><div><textarea id={`reply-${selected.id}`} value={reply[selected.id] ?? ""} onChange={(event) => setReply((values) => ({ ...values, [selected.id]: event.target.value }))} rows={2} maxLength={5000} required placeholder="Write a reply…" /><button className="button button-primary" disabled={busy || !(reply[selected.id] ?? "").trim()} aria-label="Send reply"><Send size={15} /><span>Send</span></button></div>{noticeFor === selected.id && error && <p className="form-error" role="alert">{error}</p>}{noticeFor === selected.id && success && <p className="support-success" role="status"><CheckCircle2 size={16} />{success}</p>}</form> : <div className="portal-support-closed">This request is closed. Create a new request if you need more help.</div>}
         </> : <div className="portal-support-select"><LifeBuoy size={22} /><b>Select a request</b><span>Choose a support request to read and reply.</span><button className="button button-outline" onClick={() => setCreating(true)}>New request<ArrowRight size={14} /></button></div>}
       </section>
-      {selected && <aside className="portal-support-context"><h3>Request details</h3><dl><div><dt>Status</dt><dd><Status tone={statusTone(selected.status)}>{statusLabel[selected.status]}</Status></dd></div><div><dt>Project</dt><dd>{selected.project_name ?? "General request"}</dd></div><div><dt>Category</dt><dd>{selected.category || "General"}</dd></div><div><dt>Priority</dt><dd>{selected.priority}</dd></div><div><dt>Last update</dt><dd>{date(selected.updated_at, { month: "short", day: "numeric", year: "numeric" })}</dd></div></dl></aside>}
+      {selected && <aside className="portal-support-context"><h3>Request details</h3><dl><div><dt>Status</dt><dd><Status tone={statusTone(selected.status)}>{statusLabel[selected.status]}</Status></dd></div><div><dt>Project</dt><dd>{selected.project_name ?? "General request"}</dd></div><div><dt>Category</dt><dd>{humanLabel(selected.category || "General")}</dd></div><div><dt>Priority</dt><dd>{humanLabel(selected.priority)}</dd></div><div><dt>Last update</dt><dd>{date(selected.updated_at, { month: "short", day: "numeric", year: "numeric" })}</dd></div></dl></aside>}
     </div>
   </>;
+}
+
+function humanLabel(value: string) {
+  return value.replace(/[_-]/g, " ").replace(/\b[a-z]/g, letter => letter.toUpperCase());
 }

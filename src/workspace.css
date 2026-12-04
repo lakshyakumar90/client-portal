@@ -521,3 +521,25 @@ input, textarea { caret-color: var(--blue); }
   .portal-analytics-band > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
   .portal-analytics-band dd { margin: 0; font-size: 32px; }
 }
+
+.chat-live.chat-live-degraded { color: var(--ink); background: color-mix(in srgb, #d69429 25%, var(--surface)); }
+.chat-pin-row { display: flex; align-items: center; gap: .25rem; min-width: 0; }
+.client-chat-messages .chat-bubble.chat-bubble-mine { background: var(--action); color: var(--action-ink); }
+.client-chat-messages .chat-bubble-mine :is(small, time, p, button, .chat-context) { color: inherit; }
+
+.portal-sign-in-brand { display: none; }
+.company-avatar { background: var(--ink); color: var(--canvas); }
+@media (min-width: 850px) {
+  .auth-page.portal-sign-in { display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
+  .portal-sign-in .auth-panel { align-self: center; justify-self: center; width: min(90%, 470px); }
+  .portal-sign-in-brand { display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; height: 100%; background: #19191c; color: #faf7ef; padding: clamp(2rem, 7vw, 8rem); }
+  .portal-sign-in-brand h1 { font-size: clamp(2.2rem, 4vw, 4rem); line-height: 1.08; }
+  .portal-sign-in-brand a, .portal-sign-in-brand summary { color: #efd08a; }
+}
+.portal-sign-in .auth-between .text-button { color: var(--ink); text-decoration: underline; }
+
+.message-pin:not(.is-pinned):hover { background: transparent; color: inherit; }
+.chat-history-skeleton { width: min(80%, 20rem); height: 2.5rem; border-radius: .65rem; background: var(--subtle); }
+.auth-remember { display: flex; align-items: center; gap: .5rem; } .auth-remember input { width: auto; }
+.chat-pins details { min-width: 0; width: 100%; } .chat-pins summary { cursor: pointer; } .chat-pins summary svg { display: inline; }
+.support-submit-spinner { animation: support-submit-spin 1s linear infinite; } @keyframes support-submit-spin { to { transform: rotate(1turn); } } @media (prefers-reduced-motion: reduce) { .support-submit-spinner { animation: none; } }

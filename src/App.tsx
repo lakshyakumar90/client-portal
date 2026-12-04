@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import { resetDemoState } from "./data/demo";
 import { supabase } from "./lib/supabase";
@@ -8,11 +10,15 @@ import { AuthScreen, PasswordSetup, clientCredentialError } from "./components/A
 import { ClientWorkspace } from "./features/ClientWorkspace";
 
 export default function App() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const signingOut = useRef(false);
+  const demoEnabled = import.meta.env.DEV || import.meta.env.VITE_ENABLE_PORTAL_DEMO === "true";
   const previewDemo =
-    import.meta.env.DEV &&
+    demoEnabled &&
     new URLSearchParams(window.location.search).get("demo") === "1";
   const [mode, setMode] = useState<PortalMode | null>(() =>
-    previewDemo || localStorage.getItem("ophanim-client-portal-mode") === "demo"
+    previewDemo || (demoEnabled && localStorage.getItem("ophanim-client-portal-mode") === "demo")
       ? "demo"
       : null,
   );
@@ -90,15 +96,22 @@ export default function App() {
     };
   }, [previewDemo]);
 
-  const exit = (message = "") => {
+  const exit = async (message = "") => {
+    if (signingOut.current) return;
+    signingOut.current = true;
+    if (supabase && session) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
     localStorage.removeItem("ophanim-client-portal-mode");
     if (mode === "demo") resetDemoState();
     setAuthError(message);
     setMode(null);
     setSession(null);
-    if (supabase && session) void supabase.auth.signOut({ scope: "local" });
+    queryClient.clear();
+    setRecoverySession(false);
+    navigate("/sign-in", { replace: true });
+    signingOut.current = false;
   };
   const startDemo = () => {
+    if (!demoEnabled) return;
     setAuthError("");
     localStorage.setItem("ophanim-client-portal-mode", "demo");
     setMode("demo");

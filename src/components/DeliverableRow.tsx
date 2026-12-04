@@ -1,7 +1,7 @@
 import { ArrowRight, FileCheck2, FileText, Globe2 } from "lucide-react";
 import type { PortalDeliverable } from "../types";
 import { Status } from "../components/PortalUi";
-import { relative } from "../lib/presentation";
+import { date } from "../lib/presentation";
 
 export function DeliverableRow({
   item,
@@ -32,7 +32,7 @@ export function DeliverableRow({
       <span className="deliverable-info">
         <b>{item.title}</b>
         <small>
-          {item.project_name} <span>·</span> {relative(item.published_at)}
+          {item.project_name} <span>·</span> {item.published_at ? date(item.published_at, { month: "short", day: "numeric" }) : "Shared date unavailable"}
         </small>
       </span>
       <span className="deliverable-row-version">v{item.version}</span>

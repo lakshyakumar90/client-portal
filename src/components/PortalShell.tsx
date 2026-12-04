@@ -16,9 +16,10 @@ const navigation = [
   { label: "Support", path: "/support", icon: LifeBuoy },
 ];
 
-export function AppShell({ mode, workspace, onSignOut, onRefresh, busy, children }: {
+export function AppShell({ mode, workspace, onSignOut, onRefresh, busy, children, notifications = [] }: {
   mode: PortalMode; workspace: PortalWorkspace; onSignOut: () => void;
   onRefresh: () => void; busy: boolean; children: React.ReactNode;
+  notifications?: { id: string; title: string; link: string }[];
 }) {
   const location = useLocation();
   const { resolvedTheme, setTheme } = usePortalTheme();
@@ -117,8 +118,8 @@ export function AppShell({ mode, workspace, onSignOut, onRefresh, busy, children
         <button className={`icon-button refresh-button${busy ? " is-spinning" : ""}`} aria-label="Refresh workspace" disabled={busy} onClick={onRefresh} title="Refresh workspace"><RefreshCw size={16} /></button>
         <button className="icon-button" aria-label={resolvedTheme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>{resolvedTheme === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button>
         <div className="notification-wrap" ref={notificationRef}>
-          <button ref={notificationButtonRef} className="icon-button notification-button" aria-label={`Notifications${pending.length ? `, ${pending.length} need review` : ""}`} aria-controls="portal-notifications" aria-expanded={notificationsOpen} onClick={() => { setNotificationsOpen((value) => !value); setMenuOpen(false); }}><Bell size={17} />{pending.length > 0 && <i />}</button>
-          {notificationsOpen && <div id="portal-notifications" className="notification-popover" role="region" aria-label="Notifications"><b>{pending.length ? "Waiting for your review" : "You’re all caught up"}</b>{pending.length ? pending.slice(0, 5).map((item) => <button key={item.id} onClick={() => { setNotificationsOpen(false); navigate(`/deliverables/${item.id}`); }}><FileCheck2 size={16} /><span><strong>{item.title}</strong><small>{item.project_name}</small></span></button>) : <p>New shared work will appear here.</p>}</div>}
+          <button ref={notificationButtonRef} className="icon-button notification-button" aria-label={`Notifications${pending.length ? `, ${pending.length} need review` : ""}`} aria-controls="portal-notifications" aria-expanded={notificationsOpen} onClick={() => { setNotificationsOpen((value) => !value); setMenuOpen(false); }}><Bell size={17} />{(pending.length > 0 || notifications.length > 0) && <i />}</button>
+          {notificationsOpen && <div id="portal-notifications" className="notification-popover" role="region" aria-label="Notifications"><b>{pending.length ? "Waiting for your review" : notifications.length ? "Workspace updates" : "You’re all caught up"}</b>{pending.length ? pending.slice(0, 5).map((item) => <button key={item.id} onClick={() => { setNotificationsOpen(false); navigate(`/deliverables/${item.id}`); }}><FileCheck2 size={16} /><span><strong>{item.title}</strong><small>{item.project_name}</small></span></button>) : notifications.length === 0 && <p>New shared work will appear here.</p>}{notifications.map(update => <button key={update.id} onClick={() => { setNotificationsOpen(false); navigate(update.link); }}><Bell size={16} /><strong>{update.title}</strong></button>)}</div>}
         </div>
         <div className="profile-wrap" ref={profileRef}>
           <button ref={profileButtonRef} className="profile-button workspace-profile" aria-label="Open account menu" aria-controls="portal-account-menu" aria-expanded={menuOpen} onClick={() => { setMenuOpen((value) => !value); setNotificationsOpen(false); }}><span className="avatar">{initials}</span><ChevronDown size={13} /></button>

@@ -45,6 +45,8 @@ export function useClientChat({ clientId, demo, userId, contactName }: { clientI
   const channelRef = useRef<ReturnType<NonNullable<typeof supabase>["channel"]> | null>(null);
   const refreshRef = useRef<(() => void) | null>(null);
   const [connectionState, setConnectionState] = useState<{ clientId: string; online: boolean } | null>(null);
+  const [loadedClient, setLoadedClient] = useState<string | null>(null);
+  const initialLoading = !demo && loadedClient !== clientId;
   const online = connectionState?.clientId === clientId && connectionState.online;
   const refresh = useCallback(() => refreshRef.current?.(), []);
   const typingTimeout = useRef<number | undefined>(undefined);
@@ -70,6 +72,7 @@ export function useClientChat({ clientId, demo, userId, contactName }: { clientI
         const { data, error: queryError } = await client.rpc("client_portal_chat_messages", { p_client_id: clientId });
         if (!active) return;
         if (queryError) throw queryError;
+        setLoadedClient(clientId);
         setError("");
         setMessages(((data ?? []) as PortalChatMessage[]).slice().reverse().map((row) => ({ ...row, attachments: row.attachments ?? [], author_name: row.author_name ?? "Project team", event_kind: row.event_kind ?? "message" })));
       } catch {
@@ -100,8 +103,10 @@ export function useClientChat({ clientId, demo, userId, contactName }: { clientI
         if (status === "SUBSCRIBED") scheduleRefresh();
         else setTyping(false);
       });
-    scheduleRefresh();
+    void loadMessages();
+    const polling = window.setInterval(scheduleRefresh, 12000);
     return () => {
+      window.clearInterval(polling);
       active = false;
       refreshRef.current = null;
       channelRef.current = null;
@@ -135,5 +140,5 @@ export function useClientChat({ clientId, demo, userId, contactName }: { clientI
     else refresh();
   }, [contactName, demo, messages, refresh, setMessages, setPinError]);
 
-  return { messages, setMessages, typing, error, setError, pinError, togglePin, changeTyping, broadcastTyping, online, refresh };
+  return { initialLoading, messages, setMessages, typing, error, setError, pinError, togglePin, changeTyping, broadcastTyping, online, refresh };
 }

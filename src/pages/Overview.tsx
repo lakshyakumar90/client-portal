@@ -15,7 +15,7 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
   const approved = shared.filter((item) => item.status === "approved").length;
   const milestones = workspace.milestones.filter((item) => item.project_id === project?.id).sort((a,b) => a.position - b.position);
   const next = milestones.find((item) => item.approved_count < item.deliverable_count);
-  const latest = [...workspace.deliverables].sort((a,b) => (b.published_at ?? "").localeCompare(a.published_at ?? "")).slice(0,4);
+  const latest = workspace.deliverables.filter(item => item.published_at).sort((a,b) => (b.published_at ?? "").localeCompare(a.published_at ?? "")).slice(0,4);
   const report = workspace.reports[0];
   const openTickets = workspace.support_tickets.filter((item) => item.status !== "resolved" && item.status !== "closed");
   const hour = new Date().getHours();

@@ -14,6 +14,7 @@ export function PasswordInput({
   autoComplete,
   required = false,
   minLength = 8,
+  placeholder,
 }: {
   label: string;
   value: string;
@@ -21,6 +22,7 @@ export function PasswordInput({
   autoComplete: string;
   required?: boolean;
   minLength?: number;
+  placeholder?: string;
 }) {
   const [visible, setVisible] = useState(false);
   return (
@@ -29,6 +31,7 @@ export function PasswordInput({
       <span className="password-control">
         <input
           autoComplete={autoComplete}
+          placeholder={placeholder}
           type={visible ? "text" : "password"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
@@ -61,7 +64,8 @@ export function AuthScreen({
   onLive: (session: Session) => void;
   initialError?: string;
 }) {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => localStorage.getItem("portal-remembered-email") ?? "");
+  const [rememberEmail, setRememberEmail] = useState(() => Boolean(localStorage.getItem("portal-remembered-email")));
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
@@ -86,6 +90,8 @@ export function AuthScreen({
       await supabase.auth.signOut({ scope: "local" });
       return setError(clientCredentialError);
     }
+    if (rememberEmail) localStorage.setItem("portal-remembered-email", email.trim());
+    else localStorage.removeItem("portal-remembered-email");
     onLive(data.session);
   }
 
@@ -106,7 +112,14 @@ export function AuthScreen({
   }
 
   return (
-    <main className="auth-page">
+    <main className="auth-page portal-sign-in">
+      <aside className="portal-sign-in-brand">
+        <Mark />
+        <h1>Your projects with Ophanim</h1>
+        <p>Review deliverables, follow milestones, and contact your project team in one private workspace.</p>
+        <details><summary>What can I do here?</summary><p>Open a shared milestone, review the latest deliverable version, and approve it or request changes.</p></details>
+        <a href="https://ophanimtechnologies.com">← Back to Ophanim Technologies</a>
+      </aside>
       <section className="auth-panel">
         <div className="auth-mobile-brand">
           <Mark />
@@ -117,7 +130,7 @@ export function AuthScreen({
             <p>
               {showRecovery
                 ? "We’ll send a secure reset link to your work email."
-                : "Sign in to see what’s moving and what needs you."}
+                : "Access your projects, deliverables, and team updates."}
             </p>
           </div>
           {showRecovery && recoverySent ? (
@@ -150,6 +163,7 @@ export function AuthScreen({
                 <PasswordInput
                   label="Password"
                   autoComplete="current-password"
+                  placeholder="••••••••"
                   value={password}
                   onChange={setPassword}
                   required
@@ -178,6 +192,7 @@ export function AuthScreen({
                   </button>
                 </div>
               )}
+              {!showRecovery && <label className="auth-remember"><input type="checkbox" checked={rememberEmail} onChange={event => setRememberEmail(event.target.checked)} /> Remember email</label>}
               <button
                 className="button button-primary button-wide"
                 type="submit"
@@ -205,12 +220,12 @@ export function AuthScreen({
               )}
             </form>
           )}
-          {!showRecovery && (
+          {!showRecovery && (import.meta.env.DEV || import.meta.env.VITE_ENABLE_PORTAL_DEMO === "true") && (
             <div className="demo-divider">
               <span>Or explore the portal</span>
             </div>
           )}
-          {!showRecovery && (
+          {!showRecovery && (import.meta.env.DEV || import.meta.env.VITE_ENABLE_PORTAL_DEMO === "true") && (
             <button
               className="button button-demo button-wide"
               type="button"
@@ -221,8 +236,7 @@ export function AuthScreen({
             </button>
           )}
           <p className="auth-help">
-            <CircleHelp size={14} /> Need an account? Ask your project contact
-            to invite you.
+            <CircleHelp size={14} /> Need access? Contact your Ophanim account lead.
           </p>
         </div>
         <footer className="auth-legal">

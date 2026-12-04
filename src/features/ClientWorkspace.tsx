@@ -59,6 +59,7 @@ export function ClientWorkspace({
           : Promise.reject(new Error("Supabase is not configured.")),
     enabled: mode === "demo" || (Boolean(session) && !needsPasswordSetup),
     retry: 1,
+    refetchInterval: mode === "live" ? 15000 : false,
   });
   useEffect(() => {
     if (mode !== "live" || !workspaceQuery.error) return;
@@ -147,6 +148,18 @@ export function ClientWorkspace({
     });
   };
   const workspace = workspaceQuery.data;
+  const updates = useQuery({
+    queryKey: ["portal-notifications", session?.user.id, workspace?.selected_client_id],
+    enabled: mode === "live" && !!supabase && !!workspace,
+    refetchInterval: 12000,
+    queryFn: async () => {
+      const { data, error } = await supabase!.rpc("client_portal_notifications", { p_client_id: workspace?.selected_client_id });
+      if (error) throw error;
+      return (data ?? []) as { id: string; title: string; link: string }[];
+    },
+  });
+  const notifications = updates.data ?? [];
+
   const loadError = workspaceQuery.error;
   const accessExpired = isInvalidSessionError(loadError) ||
     (loadError as { code?: string } | null)?.code === "42501";
@@ -196,6 +209,7 @@ export function ClientWorkspace({
       workspace={workspace}
       onSignOut={onExit}
       onRefresh={refresh}
+      notifications={notifications}
       busy={
         workspaceQuery.isFetching ||
         decision.isPending ||
