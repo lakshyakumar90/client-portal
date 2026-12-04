@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import { resetDemoState } from "./data/demo";
 import { supabase } from "./lib/supabase";
@@ -97,6 +97,13 @@ export default function App() {
     };
   }, [previewDemo]);
 
+  // Keep unauthenticated URL synced to /sign-in without ever blocking AuthScreen mount
+  useEffect(() => {
+    if (authChecked && !session && mode !== "demo" && location.pathname !== "/sign-in") {
+      navigate("/sign-in", { replace: true });
+    }
+  }, [authChecked, session, mode, location.pathname, navigate]);
+
   const exit = async (message = "") => {
     if (signingOut.current) return;
     signingOut.current = true;
@@ -162,24 +169,18 @@ export default function App() {
       />
     );
   }
+
   return (
-    <Routes>
-      <Route
-        path="/sign-in"
-        element={
-          <AuthScreen
-            initialError={authError}
-            onDemo={startDemo}
-            onLive={(next) => {
-              setAuthError("");
-              setSession(next);
-              setMode("live");
-              navigate("/", { replace: true });
-            }}
-          />
-        }
-      />
-      <Route path="*" element={<Navigate to="/sign-in" replace />} />
-    </Routes>
+    <AuthScreen
+      key="auth-screen"
+      initialError={authError}
+      onDemo={startDemo}
+      onLive={(next) => {
+        setAuthError("");
+        setSession(next);
+        setMode("live");
+        navigate("/", { replace: true });
+      }}
+    />
   );
 }

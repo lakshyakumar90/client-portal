@@ -1,11 +1,36 @@
-import { ArrowRight, ArrowUpRight, CheckCircle2, CircleHelp, Eye, EyeOff, LayoutDashboard, LockKeyhole, ShieldCheck } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  CalendarCheck2,
+  Check,
+  CheckCircle2,
+  CircleHelp,
+  Eye,
+  EyeOff,
+  FileCheck2,
+  LayoutDashboard,
+  LockKeyhole,
+  MessageSquare,
+  ShieldCheck,
+} from "lucide-react";
 import { useState } from "react";
 import type React from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { Mark } from "./BrandLogo";
 
-export const clientCredentialError = "Email or password is incorrect. Use the credentials provided for your client portal account.";
+export const clientCredentialError =
+  "Email or password is incorrect. Use the credentials provided for your client portal account.";
+
+type PreviewTab = "deliverables" | "milestones" | "messages";
+
+const PREVIEW_TABS: { id: PreviewTab; label: string; icon: typeof FileCheck2 }[] = [
+  { id: "deliverables", label: "Deliverables", icon: FileCheck2 },
+  { id: "milestones", label: "Milestones", icon: CalendarCheck2 },
+  { id: "messages", label: "Team chat", icon: MessageSquare },
+];
 
 export function PasswordInput({
   label,
@@ -55,6 +80,161 @@ export function PasswordInput({
   );
 }
 
+function LoginStagePreview() {
+  const [activeTab, setActiveTab] = useState<PreviewTab>("deliverables");
+
+  return (
+    <div className="login-stage-card" aria-label="Interactive client portal preview">
+      <div className="login-stage-head">
+        <div className="login-stage-dots" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className="login-stage-tabs" role="tablist" aria-label="Workspace highlights">
+          {PREVIEW_TABS.map(({ id, label, icon: Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`login-stage-tab${active ? " is-active" : ""}`}
+                onClick={() => setActiveTab(id)}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="loginStagePill"
+                    className="login-stage-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  />
+                )}
+                <Icon size={13} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="login-stage-body">
+        <AnimatePresence mode="wait">
+          {activeTab === "deliverables" && (
+            <motion.div
+              key="deliverables"
+              className="login-preview-pane"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="login-preview-top">
+                <div>
+                  <span className="login-preview-kicker">Brand &amp; Digital Experience</span>
+                  <strong>Deliverable approvals</strong>
+                </div>
+                <span className="login-badge login-badge-green">3 / 3 approved</span>
+              </div>
+              <div className="login-preview-rows">
+                <div className="login-preview-row">
+                  <span className="login-row-icon is-blue"><FileCheck2 size={14} /></span>
+                  <div>
+                    <b>Homepage design system</b>
+                    <small>Version 2 · Shared 2 hours ago</small>
+                  </div>
+                  <span className="login-badge login-badge-green">Approved</span>
+                </div>
+                <div className="login-preview-row">
+                  <span className="login-row-icon is-amber"><FileCheck2 size={14} /></span>
+                  <div>
+                    <b>Mobile checkout prototype</b>
+                    <small>Version 1 · Ready for review</small>
+                  </div>
+                  <span className="login-badge login-badge-amber">Review</span>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab === "milestones" && (
+            <motion.div
+              key="milestones"
+              className="login-preview-pane"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="login-preview-top">
+                <div>
+                  <span className="login-preview-kicker">Delivery timeline</span>
+                  <strong>Milestone completion</strong>
+                </div>
+                <span className="login-badge login-badge-blue">84% on track</span>
+              </div>
+              <div className="login-progress-track" aria-hidden="true">
+                <motion.span
+                  initial={{ width: "0%" }}
+                  animate={{ width: "84%" }}
+                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                />
+              </div>
+              <div className="login-preview-rows">
+                <div className="login-preview-row">
+                  <span className="login-row-icon is-green"><Check size={14} /></span>
+                  <div>
+                    <b>Visual design review</b>
+                    <small>All 2 deliverables signed off</small>
+                  </div>
+                  <span className="login-stage-ratio">2/2</span>
+                </div>
+                <div className="login-preview-row">
+                  <span className="login-row-icon is-blue"><CalendarCheck2 size={14} /></span>
+                  <div>
+                    <b>Build &amp; production handoff</b>
+                    <small>In active QA review</small>
+                  </div>
+                  <span className="login-stage-ratio">1/2</span>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab === "messages" && (
+            <motion.div
+              key="messages"
+              className="login-preview-pane"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="login-preview-top">
+                <div>
+                  <span className="login-preview-kicker">Direct channel</span>
+                  <strong>Ophanim project team</strong>
+                </div>
+                <span className="login-badge login-badge-violet">1 pinned</span>
+              </div>
+              <div className="login-chat-preview">
+                <div className="login-chat-msg is-team">
+                  <b>Ophanim Lead</b>
+                  <p>Updated homepage hero and mobile breakpoints are ready for your sign-off.</p>
+                </div>
+                <div className="login-chat-msg is-client">
+                  <b>You</b>
+                  <p>Looks super crisp — approved v2 so we can move straight to handoff.</p>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
 export function AuthScreen({
   onDemo,
   onLive,
@@ -64,8 +244,12 @@ export function AuthScreen({
   onLive: (session: Session) => void;
   initialError?: string;
 }) {
-  const [email, setEmail] = useState(() => localStorage.getItem("portal-remembered-email") ?? "");
-  const [rememberEmail, setRememberEmail] = useState(() => Boolean(localStorage.getItem("portal-remembered-email")));
+  const [email, setEmail] = useState(
+    () => localStorage.getItem("portal-remembered-email") ?? "",
+  );
+  const [rememberEmail, setRememberEmail] = useState(() =>
+    Boolean(localStorage.getItem("portal-remembered-email")),
+  );
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
@@ -90,7 +274,8 @@ export function AuthScreen({
       await supabase.auth.signOut({ scope: "local" });
       return setError(clientCredentialError);
     }
-    if (rememberEmail) localStorage.setItem("portal-remembered-email", email.trim());
+    if (rememberEmail)
+      localStorage.setItem("portal-remembered-email", email.trim());
     else localStorage.removeItem("portal-remembered-email");
     onLive(data.session);
   }
@@ -114,134 +299,201 @@ export function AuthScreen({
   return (
     <main className="auth-page portal-sign-in">
       <aside className="portal-sign-in-brand">
-        <Mark />
-        <h1>Your projects with Ophanim</h1>
-        <p>Review deliverables, follow milestones, and contact your project team in one private workspace.</p>
-        <details><summary>What can I do here?</summary><p>Open a shared milestone, review the latest deliverable version, and approve it or request changes.</p></details>
-        <a href="https://ophanimtechnologies.com">← Back to Ophanim Technologies</a>
-      </aside>
-      <section className="auth-panel">
-        <div className="auth-mobile-brand">
+        <div className="login-brand-top">
           <Mark />
+          <a
+            className="login-back-link"
+            href="https://ophanimtechnologies.com"
+            rel="noopener noreferrer"
+          >
+            <ArrowLeft size={14} /> ophanimtechnologies.com
+          </a>
         </div>
-        <div className="auth-form-wrap">
-          <div className="auth-heading">
-            <h2>{showRecovery ? "Reset your password" : "Welcome back"}</h2>
-            <p>
-              {showRecovery
-                ? "We’ll send a secure reset link to your work email."
-                : "Access your projects, deliverables, and team updates."}
-            </p>
-          </div>
-          {showRecovery && recoverySent ? (
-            <div className="inline-success">
-              <CheckCircle2 size={19} />
-              <div>
-                <strong>Check your inbox</strong>
-                <span>
-                  If an account exists for {email}, a reset link is on its way.
-                </span>
-              </div>
-            </div>
-          ) : (
-            <form
-              onSubmit={showRecovery ? sendRecovery : signIn}
-              className="auth-form"
+
+        <motion.div
+          className="login-brand-copy"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <span className="login-eyebrow-pill">
+            <ShieldCheck size={13} /> Private Client Workspace
+          </span>
+          <h1>Everything moving on your project, in one calm place.</h1>
+          <p>
+            Review shared deliverables, track delivery stages, and message your
+            Ophanim team without digging through email threads.
+          </p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <LoginStagePreview />
+        </motion.div>
+
+        <div className="login-trust-strip">
+          <span>
+            <LockKeyhole size={13} /> Company-scoped access
+          </span>
+          <span>
+            <CheckCircle2 size={13} /> Versioned approvals
+          </span>
+          <span>
+            <MessageSquare size={13} /> Direct team channel
+          </span>
+        </div>
+      </aside>
+
+      <section className="login-form-stage">
+        <motion.div
+          className="auth-panel"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <div className="auth-mobile-brand">
+            <Mark />
+            <a
+              className="login-back-link"
+              href="https://ophanimtechnologies.com"
+              rel="noopener noreferrer"
             >
-              <label>
-                Email address
-                <input
-                  autoComplete="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@company.com"
-                  required
-                />
-              </label>
-              {!showRecovery && (
-                <PasswordInput
-                  label="Password"
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={setPassword}
-                  required
-                />
-              )}
-              {error && (
-                <p className="form-error" role="alert">
-                  {error}
-                </p>
-              )}
-              {!showRecovery && (
-                <div className="auth-between">
+              <ArrowLeft size={13} /> Main site
+            </a>
+          </div>
+          <div className="auth-form-wrap">
+            <div className="auth-heading">
+              <h2>{showRecovery ? "Reset your password" : "Welcome back"}</h2>
+              <p>
+                {showRecovery
+                  ? "We’ll send a secure reset link to your work email."
+                  : "Sign in to review deliverables, milestones, and team updates."}
+              </p>
+            </div>
+            {showRecovery && recoverySent ? (
+              <div className="inline-success">
+                <CheckCircle2 size={19} />
+                <div>
+                  <strong>Check your inbox</strong>
                   <span>
-                    <LockKeyhole size={13} /> Private to your company
+                    If an account exists for {email}, a reset link is on its
+                    way.
                   </span>
+                </div>
+              </div>
+            ) : (
+              <form
+                onSubmit={showRecovery ? sendRecovery : signIn}
+                className="auth-form"
+              >
+                <label>
+                  Work email
+                  <input
+                    autoComplete="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    required
+                  />
+                </label>
+                {!showRecovery && (
+                  <PasswordInput
+                    label="Password"
+                    autoComplete="current-password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={setPassword}
+                    required
+                  />
+                )}
+                {error && (
+                  <p className="form-error" role="alert">
+                    {error}
+                  </p>
+                )}
+                {!showRecovery && (
+                  <div className="auth-between">
+                    <label className="auth-remember">
+                      <input
+                        type="checkbox"
+                        checked={rememberEmail}
+                        onChange={(event) =>
+                          setRememberEmail(event.target.checked)
+                        }
+                      />
+                      <span>Remember email</span>
+                    </label>
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        setShowRecovery(true);
+                        setError("");
+                        setRecoverySent(false);
+                      }}
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                )}
+                <motion.button
+                  whileTap={{ scale: 0.99 }}
+                  className="button button-primary button-wide auth-submit"
+                  type="submit"
+                  disabled={busy}
+                >
+                  {busy
+                    ? "Signing in…"
+                    : showRecovery
+                      ? "Send reset link"
+                      : "Sign in"}{" "}
+                  <ArrowRight size={16} />
+                </motion.button>
+                {showRecovery && (
                   <button
+                    className="button button-quiet button-wide"
                     type="button"
-                    className="text-button"
                     onClick={() => {
-                      setShowRecovery(true);
+                      setShowRecovery(false);
                       setError("");
                       setRecoverySent(false);
                     }}
                   >
-                    Forgot password?
+                    Back to sign in
                   </button>
-                </div>
+                )}
+              </form>
+            )}
+            {!showRecovery &&
+              (import.meta.env.DEV ||
+                import.meta.env.VITE_ENABLE_PORTAL_DEMO === "true") && (
+                <>
+                  <div className="demo-divider">
+                    <span>Or preview a sample workspace</span>
+                  </div>
+                  <button
+                    className="button button-demo button-wide auth-demo"
+                    type="button"
+                    onClick={onDemo}
+                  >
+                    <LayoutDashboard size={16} /> Open interactive demo{" "}
+                    <ArrowUpRight size={15} />
+                  </button>
+                </>
               )}
-              {!showRecovery && <label className="auth-remember"><input type="checkbox" checked={rememberEmail} onChange={event => setRememberEmail(event.target.checked)} /> Remember email</label>}
-              <button
-                className="button button-primary button-wide"
-                type="submit"
-                disabled={busy}
-              >
-                {busy
-                  ? "Please wait…"
-                  : showRecovery
-                    ? "Send reset link"
-                    : "Sign in"}{" "}
-                <ArrowRight size={16} />
-              </button>
-              {showRecovery && (
-                <button
-                  className="button button-quiet button-wide"
-                  type="button"
-                  onClick={() => {
-                    setShowRecovery(false);
-                    setError("");
-                    setRecoverySent(false);
-                  }}
-                >
-                  Back to sign in
-                </button>
-              )}
-            </form>
-          )}
-          {!showRecovery && (import.meta.env.DEV || import.meta.env.VITE_ENABLE_PORTAL_DEMO === "true") && (
-            <div className="demo-divider">
-              <span>Or explore the portal</span>
-            </div>
-          )}
-          {!showRecovery && (import.meta.env.DEV || import.meta.env.VITE_ENABLE_PORTAL_DEMO === "true") && (
-            <button
-              className="button button-demo button-wide"
-              type="button"
-              onClick={onDemo}
-            >
-              <LayoutDashboard size={16} /> Open interactive demo{" "}
-              <ArrowUpRight size={15} />
-            </button>
-          )}
-          <p className="auth-help">
-            <CircleHelp size={14} /> Need access? Contact your Ophanim account lead.
-          </p>
-        </div>
-        <footer className="auth-legal">
-          © 2026 Ophanim Technologies <span>·</span> Secure client access
-        </footer>
+            <p className="auth-help">
+              <CircleHelp size={14} /> Need access? Contact your Ophanim account
+              lead.
+            </p>
+          </div>
+          <footer className="auth-legal">
+            © 2026 Ophanim Technologies <span>·</span> Encrypted client access
+          </footer>
+        </motion.div>
       </section>
     </main>
   );
@@ -276,60 +528,61 @@ export function PasswordSetup({
     onComplete();
   }
   return (
-    <main className="auth-page">
-      <div className="auth-art auth-art-compact">
-        <div className="auth-art-top">
+    <main className="auth-page portal-sign-in">
+      <aside className="portal-sign-in-brand">
+        <div className="login-brand-top">
           <Mark />
-          <span>
-            OPHANIM <b>STUDIO</b>
-          </span>
         </div>
-        <div className="auth-art-copy">
-          <span className="art-label">
-            <ShieldCheck size={14} /> One quick security step
+        <div className="login-brand-copy">
+          <span className="login-eyebrow-pill">
+            <ShieldCheck size={13} /> One quick security step
           </span>
-          <h1>
-            Make this
-            <br />
-            workspace <em>yours.</em>
-          </h1>
-          <p>Choose a personal password before continuing to your project.</p>
+          <h1>Make this workspace yours.</h1>
+          <p>
+            Choose a personal password before continuing to your shared
+            projects.
+          </p>
         </div>
-      </div>
-      <section className="auth-panel">
-        <div className="auth-form-wrap">
-          <div className="auth-heading">
-            <p className="eyebrow">ACCOUNT SETUP</p>
-            <h2>Create your password</h2>
-            <p>Choose at least 8 characters that you haven’t used elsewhere.</p>
-          </div>
-          <form onSubmit={update} className="auth-form">
-            <PasswordInput
-              label="New password"
-              autoComplete="new-password"
-              value={password}
-              onChange={setPassword}
-              required
-            />
-            <PasswordInput
-              label="Confirm password"
-              autoComplete="new-password"
-              value={confirm}
-              onChange={setConfirm}
-              required
-            />
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
+      </aside>
+      <section className="login-form-stage">
+        <div className="auth-panel">
+          <div className="auth-form-wrap">
+            <div className="auth-heading">
+              <h2>Create your password</h2>
+              <p>
+                Choose at least 8 characters that you haven’t used elsewhere.
               </p>
-            )}
-            <button
-              className="button button-primary button-wide"
-              disabled={busy}
-            >
-              {busy ? "Saving…" : "Save password"} <ArrowRight size={16} />
-            </button>
-          </form>
+            </div>
+            <form onSubmit={update} className="auth-form">
+              <PasswordInput
+                label="New password"
+                autoComplete="new-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={setPassword}
+                required
+              />
+              <PasswordInput
+                label="Confirm password"
+                autoComplete="new-password"
+                placeholder="••••••••"
+                value={confirm}
+                onChange={setConfirm}
+                required
+              />
+              {error && (
+                <p className="form-error" role="alert">
+                  {error}
+                </p>
+              )}
+              <button
+                className="button button-primary button-wide auth-submit"
+                disabled={busy}
+              >
+                {busy ? "Saving…" : "Save password"} <ArrowRight size={16} />
+              </button>
+            </form>
+          </div>
         </div>
       </section>
     </main>
