@@ -95,196 +95,216 @@ function LoginStagePreview() {
   const [sentNote, setSentNote] = useState(false);
 
   return (
-    <div className="stageshow-frame" aria-label="Interactive workspace preview">
-      <div className="stageshow-bar">
-        <span className="stageshow-kicker">OPHANIM · CLIENT PORTAL</span>
-        <div className="stageshow-tabs" role="tablist" aria-label="Workspace highlights">
-          {STAGE_TABS.map(({ id, label, icon: Icon }) => {
-            const active = activeTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={`stageshow-tab${active ? " is-active" : ""}`}
-                onClick={() => setActiveTab(id)}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="stageshowTabIndicator"
-                    className="stageshow-tab-pill"
-                    transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                  />
-                )}
-                <Icon size={13} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="stageshow-canvas">
-        <AnimatePresence mode="wait">
-          {activeTab === "review" && (
-            <motion.div
-              key="review"
-              className="stageshow-pane"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -5 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="stageshow-head-row">
-                <div>
-                  <span className="stageshow-meta">DELIVERABLE · V2</span>
-                  <strong>Production interface handoff</strong>
-                </div>
-                <motion.span
-                  layout
-                  className={`stageshow-pill${approvedDemo ? " is-sage" : " is-clay"}`}
+    <div className="stageshow-stack" aria-label="Interactive workspace preview">
+      <div className="stageshow-frame">
+        <div className="stageshow-bar">
+          <span className="stageshow-live-tag">
+            <span className="stageshow-live-dot" aria-hidden="true" />
+            STUDIO WORKSPACE
+          </span>
+          <div className="stageshow-tabs" role="tablist" aria-label="Workspace highlights">
+            {STAGE_TABS.map(({ id, label, icon: Icon }) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`stageshow-tab${active ? " is-active" : ""}`}
+                  onClick={() => setActiveTab(id)}
                 >
-                  <span className="stageshow-pill-dot" />
-                  {approvedDemo ? "Approved" : "Awaiting review"}
-                </motion.span>
-              </div>
+                  {active && (
+                    <motion.span
+                      layoutId="stageshowTabIndicator"
+                      className="stageshow-tab-pill"
+                      transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                    />
+                  )}
+                  <Icon size={12} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-              <div className="stageshow-meter-wrap">
-                <div className="stageshow-meter-labels">
-                  <span>Milestone sign-off</span>
-                  <span className="stageshow-mono">{approvedDemo ? "3 / 3" : "2 / 3"}</span>
+        <div className="stageshow-canvas">
+          <AnimatePresence mode="wait">
+            {activeTab === "review" && (
+              <motion.div
+                key="review"
+                className="stageshow-pane"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="stageshow-head-row">
+                  <div>
+                    <span className="stageshow-meta">DELIVERABLE · VERSION 2</span>
+                    <strong>Production interface handoff</strong>
+                  </div>
+                  <motion.span
+                    layout
+                    className={`stageshow-pill${approvedDemo ? " is-sage" : " is-clay"}`}
+                  >
+                    <span className="stageshow-pill-dot" />
+                    {approvedDemo ? "Approved" : "Awaiting review"}
+                  </motion.span>
+                </div>
+
+                <div className="stageshow-meter-wrap">
+                  <div className="stageshow-meter-labels">
+                    <span>Milestone sign-off</span>
+                    <span className="stageshow-mono">{approvedDemo ? "3 / 3" : "2 / 3"}</span>
+                  </div>
+                  <div className="stageshow-meter-track" aria-hidden="true">
+                    <motion.span
+                      className={approvedDemo ? "is-sage" : ""}
+                      initial={false}
+                      animate={{ width: approvedDemo ? "100%" : "66%" }}
+                      transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                    />
+                  </div>
+                </div>
+
+                <div className="stageshow-action-row">
+                  <span className="stageshow-caption">
+                    {approvedDemo
+                      ? "Signed off — next delivery stage unlocked."
+                      : "Try approving a versioned deliverable:"}
+                  </span>
+                  {approvedDemo ? (
+                    <button
+                      type="button"
+                      className="stageshow-btn stageshow-btn-quiet"
+                      onClick={() => setApprovedDemo(false)}
+                    >
+                      <RotateCcw size={12} /> Replay
+                    </button>
+                  ) : (
+                    <motion.button
+                      whileTap={{ scale: 0.97 }}
+                      type="button"
+                      className="stageshow-btn stageshow-btn-solid"
+                      onClick={() => setApprovedDemo(true)}
+                    >
+                      <Check size={13} /> Approve v2
+                    </motion.button>
+                  )}
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "stages" && (
+              <motion.div
+                key="stages"
+                className="stageshow-pane"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="stageshow-stage-list">
+                  {STAGE_ITEMS.map((stage, idx) => {
+                    const isSelected = selectedStage === idx;
+                    return (
+                      <button
+                        key={stage.index}
+                        type="button"
+                        className={`stageshow-stage-row${isSelected ? " is-selected" : ""}`}
+                        onClick={() => setSelectedStage(idx)}
+                      >
+                        <span className="stageshow-mono">{stage.index}</span>
+                        <span className="stageshow-stage-copy">
+                          <b>{stage.title}</b>
+                          <small>{stage.state}</small>
+                        </span>
+                        <span className="stageshow-mono">{stage.ratio}</span>
+                      </button>
+                    );
+                  })}
                 </div>
                 <div className="stageshow-meter-track" aria-hidden="true">
                   <motion.span
-                    className={approvedDemo ? "is-sage" : ""}
                     initial={false}
-                    animate={{ width: approvedDemo ? "100%" : "66%" }}
-                    transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                    animate={{ width: `${STAGE_ITEMS[selectedStage].pct}%` }}
+                    transition={{ type: "spring", stiffness: 280, damping: 30 }}
                   />
                 </div>
-              </div>
+              </motion.div>
+            )}
 
-              <div className="stageshow-action-row">
-                <span className="stageshow-caption">
-                  {approvedDemo
-                    ? "Signed off — next delivery stage unlocked."
-                    : "Try approving a versioned deliverable:"}
-                </span>
-                {approvedDemo ? (
-                  <button
-                    type="button"
-                    className="stageshow-btn stageshow-btn-quiet"
-                    onClick={() => setApprovedDemo(false)}
-                  >
-                    <RotateCcw size={12} /> Replay
-                  </button>
-                ) : (
+            {activeTab === "channel" && (
+              <motion.div
+                key="channel"
+                className="stageshow-pane"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="stageshow-chat-stack">
+                  <div className="stageshow-chat-row is-studio">
+                    <span className="stageshow-meta">OPHANIM STUDIO · 09:42</span>
+                    <p>Updated navigation and mobile breakpoints are live for your review.</p>
+                  </div>
+                  <AnimatePresence>
+                    {sentNote && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="stageshow-chat-row is-client"
+                      >
+                        <span className="stageshow-meta">YOU · JUST NOW</span>
+                        <p>Reviewed and approved — ready for release.</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+                <div className="stageshow-action-row">
+                  <span className="stageshow-caption">
+                    Direct thread synced with your project team.
+                  </span>
                   <motion.button
                     whileTap={{ scale: 0.97 }}
                     type="button"
-                    className="stageshow-btn stageshow-btn-solid"
-                    onClick={() => setApprovedDemo(true)}
+                    className={`stageshow-btn ${sentNote ? "stageshow-btn-quiet" : "stageshow-btn-solid"}`}
+                    onClick={() => setSentNote((v) => !v)}
                   >
-                    <Check size={13} /> Approve v2
+                    {sentNote ? (
+                      <>
+                        <RotateCcw size={12} /> Reset
+                      </>
+                    ) : (
+                      <>
+                        <Send size={12} /> Send reply
+                      </>
+                    )}
                   </motion.button>
-                )}
-              </div>
-            </motion.div>
-          )}
-
-          {activeTab === "stages" && (
-            <motion.div
-              key="stages"
-              className="stageshow-pane"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -5 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="stageshow-stage-list">
-                {STAGE_ITEMS.map((stage, idx) => {
-                  const isSelected = selectedStage === idx;
-                  return (
-                    <button
-                      key={stage.index}
-                      type="button"
-                      className={`stageshow-stage-row${isSelected ? " is-selected" : ""}`}
-                      onClick={() => setSelectedStage(idx)}
-                    >
-                      <span className="stageshow-mono">{stage.index}</span>
-                      <span className="stageshow-stage-copy">
-                        <b>{stage.title}</b>
-                        <small>{stage.state}</small>
-                      </span>
-                      <span className="stageshow-mono">{stage.ratio}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="stageshow-meter-track" aria-hidden="true">
-                <motion.span
-                  initial={false}
-                  animate={{ width: `${STAGE_ITEMS[selectedStage].pct}%` }}
-                  transition={{ type: "spring", stiffness: 280, damping: 30 }}
-                />
-              </div>
-            </motion.div>
-          )}
-
-          {activeTab === "channel" && (
-            <motion.div
-              key="channel"
-              className="stageshow-pane"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -5 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="stageshow-chat-stack">
-                <div className="stageshow-chat-row is-studio">
-                  <span className="stageshow-meta">OPHANIM STUDIO · 09:42</span>
-                  <p>Updated navigation and mobile breakpoints are live for your review.</p>
                 </div>
-                <AnimatePresence>
-                  {sentNote && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                      className="stageshow-chat-row is-client"
-                    >
-                      <span className="stageshow-meta">YOU · JUST NOW</span>
-                      <p>Reviewed and approved — ready to move into release.</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-              <div className="stageshow-action-row">
-                <span className="stageshow-caption">
-                  Direct thread synced with your project team.
-                </span>
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  type="button"
-                  className={`stageshow-btn ${sentNote ? "stageshow-btn-quiet" : "stageshow-btn-solid"}`}
-                  onClick={() => setSentNote((v) => !v)}
-                >
-                  {sentNote ? (
-                    <>
-                      <RotateCcw size={12} /> Reset
-                    </>
-                  ) : (
-                    <>
-                      <Send size={12} /> Send reply
-                    </>
-                  )}
-                </motion.button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="stageshow-ledger">
+          <div>
+            <span>01</span>
+            <b>Versioned files</b>
+          </div>
+          <div>
+            <span>02</span>
+            <b>Stage sign-off</b>
+          </div>
+          <div>
+            <span>03</span>
+            <b>Direct team chat</b>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -361,45 +381,47 @@ export function AuthScreen({
             href="https://ophanimtechnologies.com"
             rel="noopener noreferrer"
           >
-            <ArrowLeft size={14} /> ophanimtechnologies.com
+            <ArrowLeft size={13} /> ophanimtechnologies.com
           </a>
         </div>
 
-        <motion.div
-          className="login-brand-copy"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <span className="login-eyebrow-pill">
-            <ShieldCheck size={13} /> Private client workspace
-          </span>
-          <h1>
-            Your project studio, in <em>calm clarity.</em>
-          </h1>
-          <p>
-            Review shared deliverables, sign off on delivery stages, and talk
-            directly with your Ophanim team—all scoped privately to your company.
-          </p>
-        </motion.div>
+        <div className="login-brand-center">
+          <motion.div
+            className="login-brand-copy"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <span className="login-eyebrow-pill">
+              <ShieldCheck size={12} /> Private client workspace
+            </span>
+            <h1>
+              Your project studio, in <em>calm clarity.</em>
+            </h1>
+            <p>
+              Review deliverables, sign off on milestones, and talk directly
+              with your Ophanim team—privately scoped to your company.
+            </p>
+          </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.42, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <LoginStagePreview />
-        </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <LoginStagePreview />
+          </motion.div>
+        </div>
 
         <div className="login-trust-strip">
           <span>
-            <LockKeyhole size={13} /> Company-scoped access
+            <LockKeyhole size={12} /> Company-scoped access
           </span>
           <span>
-            <CheckCircle2 size={13} /> Versioned approvals
+            <CheckCircle2 size={12} /> Versioned approvals
           </span>
           <span>
-            <MessageSquare size={13} /> Direct studio thread
+            <MessageSquare size={12} /> Direct studio thread
           </span>
         </div>
       </aside>
@@ -407,14 +429,14 @@ export function AuthScreen({
       <section className="login-form-stage">
         <motion.div
           className="auth-panel"
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="auth-mobile-brand">
             <Mark />
             <a
-              className="login-back-link"
+              className="login-back-link login-back-link-light"
               href="https://ophanimtechnologies.com"
               rel="noopener noreferrer"
             >
@@ -548,10 +570,10 @@ export function AuthScreen({
               <CircleHelp size={14} /> Need access? Contact your Ophanim account
               lead.
             </p>
+            <footer className="auth-legal">
+              © 2026 Ophanim Technologies <span>·</span> Encrypted client access
+            </footer>
           </div>
-          <footer className="auth-legal">
-            © 2026 Ophanim Technologies <span>·</span> Encrypted client access
-          </footer>
         </motion.div>
       </section>
     </main>
@@ -592,17 +614,24 @@ export function PasswordSetup({
         <div className="login-brand-top">
           <Mark />
         </div>
-        <div className="login-brand-copy">
-          <span className="login-eyebrow-pill">
-            <ShieldCheck size={13} /> One quick security step
+        <div className="login-brand-center">
+          <div className="login-brand-copy">
+            <span className="login-eyebrow-pill">
+              <ShieldCheck size={12} /> One quick security step
+            </span>
+            <h1>
+              Make this workspace <em>yours.</em>
+            </h1>
+            <p>
+              Choose a personal password before continuing to your shared
+              projects.
+            </p>
+          </div>
+        </div>
+        <div className="login-trust-strip">
+          <span>
+            <LockKeyhole size={12} /> Encrypted credentials
           </span>
-          <h1>
-            Make this workspace <em>yours.</em>
-          </h1>
-          <p>
-            Choose a personal password before continuing to your shared
-            projects.
-          </p>
         </div>
       </aside>
       <section className="login-form-stage">
