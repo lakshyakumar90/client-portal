@@ -3637,3 +3637,143 @@ select:focus-visible {
   line-height: 16px;
   text-align: center;
 }
+
+
+/* ==========================================================================
+   Light Mode Terracotta Theme + Chat File & Tagged Comment Contrast Fixes
+   ========================================================================== */
+
+/* Restore signature Burnt Terracotta accent in Light Mode (instead of all-black) */
+:root {
+  --action: #c4552d;
+  --action-hover: #a84420;
+  --action-ink: #ffffff;
+  --nav-active: #c4552d;
+  --nav-active-ink: #ffffff;
+}
+
+.workspace-sidebar .nav-active .workspace-nav-count {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+/* Outbound bubbles in Light & Dark Mode use signature Terracotta with crisp white text */
+.portal-chat-shell .chat-bubble.chat-bubble-mine,
+.portal-support-message-client {
+  background: #c4552d !important;
+  border-color: #c4552d !important;
+  color: #ffffff !important;
+}
+
+.portal-chat-shell .chat-bubble.chat-bubble-mine :is(p, span, b, small, time, button, .chat-bubble-author, .chat-bubble-body, .chat-bubble-foot, .message-pin),
+.portal-support-message-client :is(b, time, p, button, span) {
+  color: #ffffff !important;
+}
+
+/* Fix .chat-file inside outbound terracotta bubbles (zero white-on-light-pink!) */
+.portal-chat-shell .chat-bubble.chat-bubble-mine .chat-file {
+  background: rgba(112, 34, 10, 0.36) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 10px !important;
+  padding: 9px 11px !important;
+  color: #ffffff !important;
+}
+
+.portal-chat-shell .chat-bubble.chat-bubble-mine .chat-file b {
+  color: #ffffff !important;
+}
+
+.portal-chat-shell .chat-bubble.chat-bubble-mine .chat-file small {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+.portal-chat-shell .chat-bubble.chat-bubble-mine .chat-file button {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border-radius: 7px !important;
+}
+
+.portal-chat-shell .chat-bubble.chat-bubble-mine .chat-file button:hover {
+  background: rgba(255, 255, 255, 0.24) !important;
+}
+
+/* Fix .chat-file inside inbound bubbles (crisp contrast in both Light & Dark) */
+.portal-chat-shell .chat-bubble:not(.chat-bubble-mine) .chat-file {
+  background: var(--canvas) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  padding: 9px 11px !important;
+  color: var(--ink) !important;
+}
+
+.portal-chat-shell .chat-bubble:not(.chat-bubble-mine) .chat-file b {
+  color: var(--ink) !important;
+}
+
+.portal-chat-shell .chat-bubble:not(.chat-bubble-mine) .chat-file small {
+  color: var(--muted) !important;
+}
+
+.portal-chat-shell .chat-bubble:not(.chat-bubble-mine) .chat-file button {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+  border-radius: 7px !important;
+}
+
+/* Fix pending file attachment chip in composer (both Light & Dark) */
+.portal-chat-shell .chat-file-pending {
+  background: var(--subtle) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+}
+
+.portal-chat-shell .chat-file-pending :is(span, button) {
+  color: var(--ink) !important;
+}
+
+/* Fix .chat-context (tagged deliverable comments) — harmonizes with terracotta, zero black-on-orange or white-on-white */
+.portal-chat-shell .chat-bubble.chat-bubble-mine .chat-context {
+  background: rgba(112, 34, 10, 0.36) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 8px !important;
+  padding: 7px 10px !important;
+  margin-bottom: 7px !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-size: 12px !important;
+}
+
+.portal-chat-shell .chat-bubble.chat-bubble-mine .chat-context button {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.portal-chat-shell .chat-bubble.chat-bubble-mine .chat-context > span {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.portal-chat-shell .chat-bubble:not(.chat-bubble-mine) .chat-context {
+  background: var(--accent-soft) !important;
+  border: 1px solid color-mix(in srgb, var(--accent), transparent 72%) !important;
+  border-radius: 8px !important;
+  padding: 7px 10px !important;
+  margin-bottom: 7px !important;
+  color: var(--ink) !important;
+  font-size: 12px !important;
+}
+
+.portal-chat-shell .chat-bubble:not(.chat-bubble-mine) .chat-context button {
+  color: var(--accent) !important;
+  font-weight: 600 !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.portal-chat-shell .chat-bubble:not(.chat-bubble-mine) .chat-context > span {
+  color: var(--muted) !important;
+}
