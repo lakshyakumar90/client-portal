@@ -1,4 +1,3 @@
-import { PublishedAnalytics } from "../components/PublishedAnalytics";
 import { CollectionWorkspace } from "../components/CollectionWorkspace";
 import { ArrowRight, Download, ExternalLink, FileText } from "lucide-react";
 import { useState } from "react";
@@ -22,6 +21,7 @@ export function ReportsPage({
   const [projectFilter, setProjectFilter] = useState('all');
   const project = workspace.projects.some((item) => item.id === projectFilter) ? projectFilter : 'all';
   const visibleReports = workspace.reports.filter((item) => (project === 'all' || item.project_id === project) && `${item.title} ${item.project_name ?? ''} ${item.body}`.toLowerCase().includes(search.trim().toLowerCase()));
+
   async function openReportAttachment(
     file: PortalWorkspace["reports"][number]["attachments"][number],
     reportBody: string,
@@ -79,110 +79,141 @@ export function ReportsPage({
       setDownloading(null);
     }
   }
+
   return (
     <>
       <PageHeading
-        title="Project updates"
-        description="Progress notes your team has published for you."
+        title="Reports"
+        description="Monthly progress reports and PDF attachments shared by your Ophanim project team."
       />
-      <CollectionWorkspace search={search} onSearch={setSearch} searchLabel="Search reports" placeholder="Search project updates…" activeCount={Number(project !== 'all')} filters={<label>Project<select aria-label="Filter reports by project" value={project} onChange={(event) => setProjectFilter(event.target.value)}><option value="all">All projects</option>{workspace.projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}>
-      <PublishedAnalytics workspace={workspace} projectId={project} />
-      {visibleReports.length ? (
-        <div className="reports-grid">
-          {visibleReports.map((report, i) => {
-            const expanded = expandedReport === report.id;
-            return (
-              <article
-                className={`report-card report-card-${i % 2}`}
-                key={report.id}
-              >
-                <div className="report-card-top">
-                  <span className="report-date-tile">
-                    <small>
-                      {date(report.month, { month: "short" }).toUpperCase()}
-                    </small>
-                    <b>{new Date(`${report.month}T12:00:00`).getFullYear()}</b>
-                  </span>
-                  <Status tone="green">Published</Status>
-                </div>
-                <h2>{report.title}</h2>
-                <p className="report-project">
-                  {report.project_name ?? "Across your projects"} <span>·</span>{" "}
-                  Shared {date(report.published_at)}
-                </p>
-                <div
-                  className={`report-body${expanded ? " report-body-expanded" : ""}`}
+      <CollectionWorkspace
+        search={search}
+        onSearch={setSearch}
+        searchLabel="Search reports"
+        placeholder="Search shared reports…"
+        activeCount={Number(project !== "all")}
+        filters={
+          <label>
+            Project
+            <select
+              aria-label="Filter reports by project"
+              value={project}
+              onChange={(event) => setProjectFilter(event.target.value)}
+            >
+              <option value="all">All projects</option>
+              {workspace.projects.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        }
+      >
+        {visibleReports.length ? (
+          <div className="reports-grid">
+            {visibleReports.map((report, i) => {
+              const expanded = expandedReport === report.id;
+              return (
+                <article
+                  className={`report-card report-card-${i % 2}`}
+                  key={report.id}
                 >
-                  {report.body}
-                </div>
-                {expanded && report.attachments.length > 0 && (
-                  <div className="report-attachments">
-                    <b>Files in this update</b>
-                    {report.attachments.map((file) => (
-                      <div className="report-attachment" key={file.id}>
-                        <FileText size={17} />
-                        <span>
-                          <strong>{file.file_name}</strong>
-                          <small>
-                            {Math.max(1, Math.round(file.size_bytes / 1024))} KB
-                            · Private report file
-                          </small>
-                        </span>
-                        <div className="report-file-actions">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void openReportAttachment(
-                                file,
-                                report.body,
-                                false,
-                              )
-                            }
-                          >
-                            <ExternalLink size={14} /> Preview
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void openReportAttachment(file, report.body, true)
-                            }
-                          >
-                            <Download size={14} /> Download
-                          </button>
-                        </div>
-                        {downloading === file.id && (
-                          <span className="download-progress">Opening…</span>
-                        )}
-                      </div>
-                    ))}
+                  <div className="report-card-top">
+                    <span className="report-date-tile">
+                      <small>
+                        {date(report.month, { month: "short" }).toUpperCase()}
+                      </small>
+                      <b>{new Date(`${report.month}T12:00:00`).getFullYear()}</b>
+                    </span>
+                    <Status tone="green">Published</Status>
                   </div>
-                )}
-                {downloadError && expanded && (
-                  <p className="form-error" role="alert">
-                    {downloadError}
+                  <h2>{report.title}</h2>
+                  <p className="report-project">
+                    {report.project_name ?? "Across your projects"}{" "}
+                    <span>·</span> Shared {date(report.published_at)}
                   </p>
-                )}
-                <button
-                  className="button button-text"
-                  aria-expanded={expanded}
-                  onClick={() => {
-                    setExpandedReport(expanded ? null : report.id);
-                    setDownloadError("");
-                  }}
-                >
-                  {expanded ? "Show less" : "Read report"}{" "}
-                  <ArrowRight size={14} />
-                </button>
-              </article>
-            );
-          })}
-        </div>
-      ) : (
-        <EmptyState
-          title={search || project !== "all" ? "No matching updates" : "Your project updates will appear here"}
-          body={search || project !== "all" ? "Try another search or clear the project filter." : "When your team publishes a report, you’ll find it here."}
-        />
-      )}
+                  <div
+                    className={`report-body${expanded ? " report-body-expanded" : ""}`}
+                  >
+                    {report.body}
+                  </div>
+                  {report.attachments.length > 0 && (
+                    <div className="report-attachments">
+                      <b>Attached files ({report.attachments.length})</b>
+                      {report.attachments.map((file) => (
+                        <div className="report-attachment" key={file.id}>
+                          <FileText size={17} />
+                          <span>
+                            <strong>{file.file_name}</strong>
+                            <small>
+                              {Math.max(1, Math.round(file.size_bytes / 1024))} KB
+                              · Private report file
+                            </small>
+                          </span>
+                          <div className="report-file-actions">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void openReportAttachment(
+                                  file,
+                                  report.body,
+                                  false,
+                                )
+                              }
+                            >
+                              <ExternalLink size={14} /> Preview
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void openReportAttachment(file, report.body, true)
+                              }
+                            >
+                              <Download size={14} /> Download
+                            </button>
+                          </div>
+                          {downloading === file.id && (
+                            <span className="download-progress">Opening…</span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {downloadError && (
+                    <p className="form-error" role="alert">
+                      {downloadError}
+                    </p>
+                  )}
+                  <button
+                    className="button button-text"
+                    aria-expanded={expanded}
+                    onClick={() => {
+                      setExpandedReport(expanded ? null : report.id);
+                      setDownloadError("");
+                    }}
+                  >
+                    {expanded ? "Show less" : "Read full report"}{" "}
+                    <ArrowRight size={14} />
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <EmptyState
+            title={
+              search || project !== "all"
+                ? "No matching updates"
+                : "Your project updates will appear here"
+            }
+            body={
+              search || project !== "all"
+                ? "Try another search or clear the project filter."
+                : "When your team publishes a report, you’ll find it here."
+            }
+          />
+        )}
       </CollectionWorkspace>
     </>
   );

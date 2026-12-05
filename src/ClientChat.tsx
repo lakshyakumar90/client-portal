@@ -1,6 +1,6 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, CheckCheck, ChevronDown, Download, ExternalLink, MessageCircle, Paperclip, Pin, RefreshCw, Send, X } from 'lucide-react'
+import { ArrowLeft, CheckCheck, ChevronDown, ChevronUp, Download, ExternalLink, MessageCircle, Paperclip, Pin, RefreshCw, Send, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import type { PortalWorkspace } from './types'
@@ -23,7 +23,7 @@ export function ClientChat({ workspace, demo, userId: authenticatedUserId }: { w
   const setFile = (value: File | null) => setFileState({ clientId, value })
   const [sending, setSending] = useState(false)
   const [mobileView, setMobileView] = useState<'list' | 'chat'>('chat')
-  const [pinsExpanded, setPinsExpanded] = useState(false)
+  const [pinIndex, setPinIndex] = useState(0)
   const viewport = useRef<HTMLDivElement>(null)
   const newestId = messages.at(-1)?.id
   const clientName = workspace.clients.find((client) => client.id === clientId)?.name ?? 'Project team'
@@ -110,7 +110,23 @@ export function ClientChat({ workspace, demo, userId: authenticatedUserId }: { w
   }
 
   const pinned = messages.filter((message) => message.pinned_at)
-  const latestPinned = pinned[0]
+  const safePinIndex = pinned.length ? pinIndex % pinned.length : 0
+  const activePinned = pinned[safePinIndex]
+
+  function stepPinned(delta: number) {
+    if (!pinned.length) return
+    const nextIdx = (safePinIndex + delta + pinned.length) % pinned.length
+    setPinIndex(nextIdx)
+    jumpToMessage(pinned[nextIdx].id)
+  }
+
+  function clickPinnedBar() {
+    if (!activePinned) return
+    jumpToMessage(activePinned.id)
+    if (pinned.length > 1) {
+      setPinIndex((safePinIndex + 1) % pinned.length)
+    }
+  }
 
   return (
     <section className="portal-chat-viewport" aria-label="Messages">
@@ -152,76 +168,58 @@ export function ClientChat({ workspace, demo, userId: authenticatedUserId }: { w
           </div>
         </header>
 
-        {pinned.length > 0 && latestPinned && (
+        {pinned.length > 0 && activePinned && (
           <nav className="chat-pins-bar" aria-label="Pinned messages">
             <div className="chat-pins-summary-row">
               <button
                 type="button"
                 className="chat-pins-jump"
-                onClick={() => jumpToMessage(latestPinned.id)}
+                onClick={clickPinnedBar}
+                title={pinned.length > 1 ? 'Click to jump and cycle pinned messages' : 'Jump to pinned message'}
               >
                 <span className="chat-pins-accent" aria-hidden="true" />
                 <Pin size={13} className="chat-pins-icon" />
-                <span className="chat-pins-copy">
+                <span className="chat-pins-inline">
                   <span className="chat-pins-label">
-                    {pinned.length === 1 ? 'Pinned message' : `${pinned.length} pinned messages`}
+                    {pinned.length > 1 ? `Pinned ${safePinIndex + 1}/${pinned.length}` : 'Pinned'}
                   </span>
                   <span className="chat-pins-preview">
-                    {latestPinned.body || latestPinned.deliverable_title || 'Shared file'}
+                    {activePinned.body || activePinned.deliverable_title || 'Shared file'}
                   </span>
                 </span>
               </button>
               <div className="chat-pins-controls">
                 {pinned.length > 1 && (
-                  <button
-                    type="button"
-                    className="chat-pins-toggle"
-                    aria-expanded={pinsExpanded}
-                    onClick={() => setPinsExpanded((open) => !open)}
-                  >
-                    <span>{pinsExpanded ? 'Hide' : `All (${pinned.length})`}</span>
-                    <ChevronDown size={13} className={pinsExpanded ? 'is-rotated' : ''} />
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="chat-pins-step"
+                      aria-label="Previous pinned message"
+                      onClick={() => stepPinned(-1)}
+                    >
+                      <ChevronUp size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="chat-pins-step"
+                      aria-label="Next pinned message"
+                      onClick={() => stepPinned(1)}
+                    >
+                      <ChevronDown size={14} />
+                    </button>
+                  </>
                 )}
                 <button
                   type="button"
                   className="chat-pins-unpin"
                   aria-label="Unpin message from bar"
-                  title={`Unpin (pinned by ${latestPinned.pinned_by_name || 'project team'})`}
-                  onClick={() => void togglePin(latestPinned)}
+                  title={`Unpin (pinned by ${activePinned.pinned_by_name || 'project team'})`}
+                  onClick={() => void togglePin(activePinned)}
                 >
                   <X size={14} />
                 </button>
               </div>
             </div>
-
-            <AnimatePresence initial={false}>
-              {pinsExpanded && pinned.length > 1 && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className="chat-pins-drawer"
-                >
-                  {pinned.map((message) => (
-                    <div className="chat-pin-drawer-row" key={message.id}>
-                      <button type="button" onClick={() => jumpToMessage(message.id)}>
-                        <b>{message.body || message.deliverable_title || 'Shared file'}</b>
-                        <small>Pinned by {message.pinned_by_name || 'your project team'}</small>
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Unpin message from bar"
-                        onClick={() => void togglePin(message)}
-                      >
-                        <X size={13} />
-                      </button>
-                    </div>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
           </nav>
         )}
 

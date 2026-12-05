@@ -2835,3 +2835,568 @@ select:focus-visible {
   border-radius: 999px !important;
   flex: none;
 }
+
+
+/* ==========================================================================
+   Editorial Serif Headings, Larger Table Typography & Strict Filter Ordering
+   ========================================================================== */
+
+.workspace-shell h2,
+.workspace-panel-heading h2,
+.section-heading h2,
+.timeline-group h2,
+.report-card h2,
+.account-section h2,
+.discussion-card-header h2,
+.review-panel h2 {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  font-size: clamp(22px, 2vw, 27px) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* Keep chat header compact sans-serif */
+.portal-chat-title-group h1,
+.portal-support-inbox-head h2,
+.portal-support-thread-title h2 {
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  font-size: 15.5px !important;
+}
+
+/* Strict top-to-bottom flex order so filters ALWAYS render above tables */
+.portal-collection-stack {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+.portal-collection-toolbar { order: 1 !important; }
+.portal-filter-bar-wrap { order: 2 !important; }
+.portal-collection-results { order: 3 !important; }
+
+/* Larger, readable table & deliverable typography */
+.portal-record-plane {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.portal-record-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px !important;
+}
+
+.portal-record-table thead th {
+  padding: 13px 18px !important;
+  font-family: var(--font-display) !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--muted) !important;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.portal-record-table tbody td {
+  padding: 15px 18px !important;
+  font-size: 14.5px !important;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.portal-record-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.portal-record-name {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+}
+
+.portal-record-identity small {
+  font-size: 13px !important;
+  color: var(--muted) !important;
+}
+
+.portal-table-date,
+.deliverable-row-version {
+  font-family: var(--font-mono);
+  font-size: 13px !important;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   Project Detail (/projects/:id) Generous Padding & Clean Rhythm
+   ========================================================================== */
+
+.detail-main {
+  padding: 24px 26px !important;
+  display: grid;
+  gap: 18px;
+}
+
+.detail-aside {
+  padding: 22px 24px !important;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.detail-milestone {
+  padding: 20px 22px !important;
+  display: grid !important;
+  gap: 16px !important;
+}
+
+.detail-milestone-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 !important;
+}
+
+.detail-deliverables {
+  display: grid !important;
+  gap: 10px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid var(--line);
+}
+
+.detail-deliverables .deliverable-row {
+  padding: 14px 16px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  background: var(--canvas) !important;
+  color: var(--ink) !important;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.detail-deliverables .deliverable-row:hover {
+  border-color: var(--line-strong) !important;
+  background: var(--surface) !important;
+}
+
+.deliverable-info b {
+  font-size: 14.5px !important;
+  color: var(--ink) !important;
+}
+
+.deliverable-info small {
+  font-size: 12.5px !important;
+  color: var(--muted) !important;
+}
+
+/* ==========================================================================
+   WhatsApp Single-Line Rotating Pin Bar & Strict Light/Dark Contrast Lock
+   ========================================================================== */
+
+.chat-pins-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.chat-pins-label {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent) !important;
+}
+
+.chat-pins-preview {
+  font-size: 13.5px;
+  color: var(--ink) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-pins-step {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink) !important;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.chat-pins-step:hover {
+  border-color: var(--line-strong);
+  background: var(--subtle);
+}
+
+/* Strict Contrast Lock on Messages in BOTH Light & Dark Modes */
+.portal-chat-shell,
+.portal-chat-header,
+.portal-chat-shell .client-chat-compose {
+  color: var(--ink);
+}
+
+.portal-chat-shell .chat-bubble {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+}
+
+.portal-chat-shell .chat-bubble :is(p, span, b, small, time, button) {
+  color: inherit;
+}
+
+.portal-chat-shell .chat-bubble.chat-bubble-mine {
+  background: #1b1a17 !important;
+  border-color: #1b1a17 !important;
+  color: #f6f5f1 !important;
+}
+
+:root[data-theme="dark"] .portal-chat-shell .chat-bubble.chat-bubble-mine {
+  background: #c4552d !important;
+  border-color: #c4552d !important;
+  color: #ffffff !important;
+}
+
+.portal-chat-shell .chat-bubble.chat-bubble-mine :is(p, span, b, small, time, button, .chat-bubble-author, .chat-bubble-body, .chat-bubble-foot, .message-pin) {
+  color: #f6f5f1 !important;
+}
+
+:root[data-theme="dark"] .portal-chat-shell .chat-bubble.chat-bubble-mine :is(p, span, b, small, time, button, .chat-bubble-author, .chat-bubble-body, .chat-bubble-foot, .message-pin) {
+  color: #ffffff !important;
+}
+
+.portal-chat-shell .chat-live {
+  background: var(--green-weak);
+  color: var(--green) !important;
+  border: 1px solid color-mix(in srgb, var(--green), transparent 72%);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.portal-chat-shell .chat-live.chat-live-degraded {
+  background: var(--yellow-weak);
+  color: var(--warning-ink) !important;
+  border-color: color-mix(in srgb, var(--yellow), transparent 70%);
+}
+
+.portal-chat-shell .chat-empty {
+  color: var(--muted);
+}
+
+.portal-chat-shell .chat-empty b {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Full-Viewport Support Workspace (/support) with Pinned Messages
+   ========================================================================== */
+
+.portal-support-workspace {
+  height: calc(100dvh - 156px) !important;
+  min-height: 500px !important;
+  max-height: calc(100dvh - 156px) !important;
+  border-radius: 14px !important;
+}
+
+@media (max-width: 900px) {
+  .portal-support-workspace {
+    height: calc(100dvh - 180px) !important;
+    max-height: calc(100dvh - 180px) !important;
+    min-height: 420px !important;
+  }
+}
+
+.portal-support-ticket-copy b {
+  font-size: 13.5px !important;
+  color: var(--ink) !important;
+}
+
+.portal-support-ticket-copy small,
+.portal-support-ticket-copy .portal-support-ticket-latest {
+  font-size: 12px !important;
+  color: var(--muted) !important;
+}
+
+.portal-support-ticket-meta time {
+  font-family: var(--font-mono);
+  font-size: 11px !important;
+}
+
+.portal-support-message {
+  padding: 13px 16px !important;
+  border-radius: 14px 14px 14px 4px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+}
+
+.portal-support-message-client {
+  border-radius: 14px 14px 4px 14px !important;
+  background: #1b1a17 !important;
+  border-color: #1b1a17 !important;
+  color: #f6f5f1 !important;
+}
+
+:root[data-theme="dark"] .portal-support-message-client {
+  background: #c4552d !important;
+  border-color: #c4552d !important;
+  color: #ffffff !important;
+}
+
+.portal-support-message-client :is(b, time, p, button, span) {
+  color: #f6f5f1 !important;
+}
+
+:root[data-theme="dark"] .portal-support-message-client :is(b, time, p, button, span) {
+  color: #ffffff !important;
+}
+
+.support-msg-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.support-msg-head .message-pin {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 11px;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.portal-support-message:hover .message-pin,
+.support-msg-head .message-pin.is-pinned {
+  opacity: 1;
+}
+
+.portal-support-message b {
+  font-size: 12px !important;
+}
+
+.portal-support-message time {
+  font-family: var(--font-mono);
+  font-size: 11px !important;
+  opacity: 0.72;
+}
+
+.portal-support-message p {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+  margin-top: 6px !important;
+}
+
+.portal-support-reply textarea {
+  font-size: 14px !important;
+  background: var(--canvas) !important;
+  color: var(--ink) !important;
+}
+
+.portal-support-context dt {
+  font-family: var(--font-mono);
+  font-size: 11px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.portal-support-context dd {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Settings & Account 2-Column Responsive Workspace (/account)
+   ========================================================================== */
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.settings-col {
+  display: grid;
+  gap: 18px;
+}
+
+.settings-profile-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px !important;
+}
+
+.settings-profile-copy {
+  flex: 1;
+  min-width: 180px;
+}
+
+.settings-profile-copy small {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.settings-profile-copy h2 {
+  margin: 4px 0 2px !important;
+}
+
+.settings-profile-copy p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.settings-appearance-card,
+.settings-security-card,
+.settings-col .account-section {
+  padding: 22px 24px !important;
+  display: grid;
+  gap: 16px;
+}
+
+.settings-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.settings-card-head h2 {
+  margin: 0 0 4px !important;
+}
+
+.settings-card-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.settings-security-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.settings-theme-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--canvas);
+}
+
+.settings-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.settings-theme-btn:hover {
+  color: var(--ink);
+}
+
+.settings-theme-btn.is-active {
+  background: var(--action);
+  color: var(--action-ink);
+  font-weight: 600;
+}
+
+.settings-company-list {
+  display: grid;
+  gap: 10px;
+}
+
+.settings-password-form {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.settings-signout-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.settings-signout-row b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.settings-signout-row p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Reports Card Spacing & Readability */
+.report-card {
+  padding: 24px 26px !important;
+  display: grid;
+  gap: 14px;
+}
+
+.report-card .report-body {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.report-attachments {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+
+.report-attachment {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--canvas);
+}
