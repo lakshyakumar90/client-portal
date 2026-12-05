@@ -210,144 +210,242 @@ export function DeliverableDetail({
         <a className="button button-outline" href="#deliverable-comment"><MessageCircle size={15} />Add comment</a>
       </nav>
       <div className="deliverable-detail-layout">
-        <article className="deliverable-article">
-          <div className="article-meta">
-            <Status
-              tone={
-                item.status === "approved"
-                  ? "green"
-                  : item.status === "client_changes_requested"
-                    ? "yellow"
-                    : "blue"
-              }
-            >
-              {item.status === "published"
-                ? "Ready for your review"
-                : item.status === "approved"
-                  ? "Approved"
-                  : "Changes requested"}
-            </Status>
-            <span>Version {item.version}</span>
-            {item.published_at && (
-              <span>
-                Shared{" "}
-                {date(item.published_at, {
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </span>
-            )}
-          </div>
-          <h1>{item.title}</h1>
-          <p className="article-project">
-            <FolderKanban size={15} /> {item.project_name}
-          </p>
-          <div className="article-rule" />
-          <div className="article-copy">
-            {item.description
-              ?.split("\n")
-              .map((paragraph, i) => <p key={i}>{paragraph}</p>) ?? (
-              <p>Your project team has shared this deliverable with you.</p>
-            )}
-          </div>
-          {(item.kind === "file" || item.kind === "text" || item.attachments.length > 0) && (
-            <div className="attachment-list">
-              {item.attachments.length ? (
-                item.attachments.map((file) => (
-                  <div className="file-placeholder" key={file.id}>
+        <div className="deliverable-main-stack">
+          <article className="deliverable-article">
+            <div className="article-meta">
+              <Status
+                tone={
+                  item.status === "approved"
+                    ? "green"
+                    : item.status === "client_changes_requested"
+                      ? "yellow"
+                      : "blue"
+                }
+              >
+                {item.status === "published"
+                  ? "Ready for your review"
+                  : item.status === "approved"
+                    ? "Approved"
+                    : "Changes requested"}
+              </Status>
+              <span className="article-meta-mono">Version {item.version}</span>
+              {item.published_at && (
+                <span>
+                  Shared{" "}
+                  {date(item.published_at, {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </span>
+              )}
+            </div>
+            <h1>{item.title}</h1>
+            <p className="article-project">
+              <FolderKanban size={15} /> {item.project_name}
+            </p>
+            <div className="article-rule" />
+            <div className="article-copy">
+              {item.description
+                ?.split("\n")
+                .map((paragraph, i) => <p key={i}>{paragraph}</p>) ?? (
+                <p>Your project team has shared this deliverable with you.</p>
+              )}
+            </div>
+            {(item.kind === "file" || item.kind === "text" || item.attachments.length > 0) && (
+              <div className="attachment-list">
+                {item.attachments.length ? (
+                  item.attachments.map((file) => (
+                    <div className="file-placeholder" key={file.id}>
+                      <span>
+                        <FileText size={20} />
+                      </span>
+                      <div>
+                        <b>{file.file_name}</b>
+                        <small>
+                          {Math.max(1, Math.round(file.size_bytes / 1024))} KB ·
+                          Private project file
+                        </small>
+                      </div>
+                      <button
+                        className="file-action"
+                        disabled={downloading === file.id}
+                        onClick={() => void openDeliverableFile(file, false)}
+                      >
+                        <ExternalLink size={15} /> Preview
+                      </button>
+                      <button
+                        className="file-action"
+                        disabled={downloading === file.id}
+                        onClick={() => void openDeliverableFile(file, true)}
+                      >
+                        <Download size={15} /> Download
+                      </button>
+                      {downloading === file.id && (
+                        <span className="download-progress">Opening…</span>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <div className="file-placeholder">
                     <span>
-                      <FileText size={22} />
+                      <FileText size={20} />
                     </span>
                     <div>
-                      <b>{file.file_name}</b>
-                      <small>
-                        {Math.max(1, Math.round(file.size_bytes / 1024))} KB ·
-                        Private project file
-                      </small>
+                      <b>Summary only</b>
+                      <small>No downloadable file is attached.</small>
                     </div>
-                    <button
-                      className="file-action"
-                      disabled={downloading === file.id}
-                      onClick={() => void openDeliverableFile(file, false)}
-                    >
-                      <ExternalLink size={16} /> Preview
-                    </button>
-                    <button
-                      className="file-action"
-                      disabled={downloading === file.id}
-                      onClick={() => void openDeliverableFile(file, true)}
-                    >
-                      <Download size={16} /> Download
-                    </button>
-                    {downloading === file.id && (
-                      <span className="download-progress">Opening…</span>
-                    )}
+                    <Clock3 size={16} />
                   </div>
-                ))
-              ) : (
-                <div className="file-placeholder">
-                  <span>
-                    <FileText size={22} />
-                  </span>
-                  <div>
-                    <b>Summary only</b>
-                    <small>
-                      No downloadable file is attached.
-                    </small>
-                  </div>
-                  <Clock3 size={17} />
+                )}
+                {downloadError && (
+                  <p className="form-error" role="alert">
+                    {downloadError}
+                  </p>
+                )}
+              </div>
+            )}
+            {link && (
+              <a
+                href={link}
+                target="_blank"
+                rel="noreferrer"
+                className="external-link"
+              >
+                <Globe2 size={17} />
+                <span>
+                  <b>Open shared link</b>
+                  <small>{new URL(link).hostname}</small>
+                </span>
+                <ArrowUpRight size={16} />
+              </a>
+            )}
+            {item.status === "client_changes_requested" &&
+              item.client_response_note && (
+                <div className="response-note">
+                  <b>Your feedback</b>
+                  <p>{item.client_response_note}</p>
                 </div>
               )}
-              {downloadError && (
-                <p className="form-error" role="alert">
-                  {downloadError}
+            <div className="article-note">
+              <ShieldCheck size={16} />
+              <span>
+                Only your client team and the assigned Ophanim project team can
+                see this work.
+              </span>
+            </div>
+          </article>
+
+          <section
+            className="deliverable-discussion-card"
+            aria-labelledby="deliverable-discussion-title"
+          >
+            <div className="discussion-card-header">
+              <div className="discussion-heading">
+                <span className="hairline-icon">
+                  <MessageCircle size={16} />
+                </span>
+                <div>
+                  <h2 id="deliverable-discussion-title">
+                    Discuss this deliverable
+                    <span className="workspace-count">{visibleComments.length}</span>
+                  </h2>
+                  <p>Notes posted here stay linked to version {item.version} and sync to project messages.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="discussion-chat-link"
+                onClick={() => navigate("/messages")}
+              >
+                Open messages <ArrowUpRight size={14} />
+              </button>
+            </div>
+
+            {commentsError && (
+              <p className="discussion-feedback" role="alert">
+                {commentsError}
+              </p>
+            )}
+
+            <div className="deliverable-comment-thread" aria-label="Comments on this version">
+              {visibleComments.length > 0 ? (
+                visibleComments.map((entry) => {
+                  const initials = entry.author_name
+                    .split(" ")
+                    .map((w) => w[0])
+                    .slice(0, 2)
+                    .join("")
+                    .toUpperCase();
+                  return (
+                    <article className="deliverable-comment-bubble" key={entry.id}>
+                      <span className="deliverable-comment-avatar" aria-hidden="true">
+                        {initials}
+                      </span>
+                      <div className="deliverable-comment-content">
+                        <header>
+                          <b>{entry.author_name}</b>
+                          <time>
+                            {date(entry.created_at, {
+                              month: "short",
+                              day: "numeric",
+                              hour: "numeric",
+                              minute: "2-digit",
+                            })}
+                          </time>
+                        </header>
+                        <p>{entry.body}</p>
+                      </div>
+                    </article>
+                  );
+                })
+              ) : (
+                <p className="deliverable-comment-empty">
+                  No comments on this version yet. Start the discussion below.
                 </p>
               )}
             </div>
-          )}
-          {link && (
-            <a
-              href={link}
-              target="_blank"
-              rel="noreferrer"
-              className="external-link"
+
+            <form
+              className="deliverable-comment-composer"
+              onSubmit={(event) => void submitComment(event)}
             >
-              <Globe2 size={17} />
-              <span>
-                <b>Open shared link</b>
-                <small>{new URL(link).hostname}</small>
-              </span>
-              <ArrowUpRight size={16} />
-            </a>
-          )}
-          {item.status === "client_changes_requested" &&
-            item.client_response_note && (
-              <div className="response-note">
-                <b>Your feedback</b>
-                <p>{item.client_response_note}</p>
-              </div>
-            )}
-          <section className="deliverable-discussion" aria-labelledby="deliverable-discussion-title">
-            <div className="discussion-heading"><span><MessageCircle size={17} /></span><div><h2 id="deliverable-discussion-title">Discuss this deliverable</h2><p>Your note will appear in the shared project conversation.</p></div></div>
-            {commentsError && <p className="discussion-feedback" role="alert">{commentsError}</p>}
-            {visibleComments.length > 0 && <div className="deliverable-comment-list" aria-label="Comments on this version">{visibleComments.map((entry) => <article key={entry.id}><header><b>{entry.author_name}</b><time>{date(entry.created_at, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</time></header><p>{entry.body}</p></article>)}</div>}
-            <form onSubmit={(event) => void submitComment(event)}>
               <label htmlFor="deliverable-comment">Add a comment</label>
-              <textarea id="deliverable-comment" rows={3} maxLength={5000} value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Share a thought or ask a question…" />
-              <div className="discussion-actions"><small>{comment.length}/5,000</small><button className="button button-primary" disabled={!comment.trim() || commentBusy}>{commentBusy ? "Sending…" : <><Send size={14} /> Add comment</>}</button></div>
+              <textarea
+                id="deliverable-comment"
+                rows={3}
+                maxLength={5000}
+                value={comment}
+                onChange={(event) => setComment(event.target.value)}
+                placeholder="Share a thought or ask a question about this deliverable…"
+              />
+              <div className="discussion-actions">
+                <small>{comment.length}/5,000</small>
+                <button
+                  className="button button-primary"
+                  disabled={!comment.trim() || commentBusy}
+                >
+                  {commentBusy ? (
+                    "Sending…"
+                  ) : (
+                    <>
+                      <Send size={14} /> Add comment
+                    </>
+                  )}
+                </button>
+              </div>
+              {commentState && (
+                <p
+                  className="discussion-feedback"
+                  role={commentState.startsWith("Comment added") ? "status" : "alert"}
+                >
+                  {commentState}
+                </p>
+              )}
             </form>
-            {commentState && <p className="discussion-feedback" role={commentState.startsWith("Comment added") ? "status" : "alert"}>{commentState}</p>}
-            <button className="discussion-chat-link" onClick={() => navigate("/messages")}>Open project messages <ArrowUpRight size={14} /></button>
           </section>
-          <div className="article-note">
-            <ShieldCheck size={17} />
-            <span>
-              Only your client team and the assigned Ophanim project team can
-              see this work.
-            </span>
-          </div>
-        </article>
+        </div>
+
         <aside id="deliverable-review-actions" className="review-panel" tabIndex={-1}>
           <span className="review-icon">
             {actionable ? (
