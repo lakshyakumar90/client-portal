@@ -5,11 +5,11 @@ import type { PortalWorkspace } from "../types";
 
 function RingMetric({
   percent,
-  color,
+  strokeToken,
   label,
 }: {
   percent: number;
-  color: string;
+  strokeToken: string;
   label: string;
 }) {
   const r = 24;
@@ -18,7 +18,11 @@ function RingMetric({
   const offset = c - (clamped / 100) * c;
 
   return (
-    <div className="analytics-ring" role="img" aria-label={`${label}: ${clamped}%`}>
+    <div
+      className="analytics-ring"
+      role="img"
+      aria-label={`${label}: ${clamped}%`}
+    >
       <svg viewBox="0 0 60 60" width="56" height="56" aria-hidden="true">
         <circle
           cx="30"
@@ -26,21 +30,21 @@ function RingMetric({
           r={r}
           fill="none"
           stroke="var(--line)"
-          strokeWidth="5.5"
+          strokeWidth="5"
         />
         <motion.circle
           cx="30"
           cy="30"
           r={r}
           fill="none"
-          stroke={color}
-          strokeWidth="5.5"
+          stroke={strokeToken}
+          strokeWidth="5"
           strokeLinecap="round"
           transform="rotate(-90 30 30)"
           strokeDasharray={c}
           initial={{ strokeDashoffset: c }}
           animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
         />
       </svg>
       <span>{clamped}%</span>
@@ -106,7 +110,7 @@ export function PublishedAnalytics({
         <Link to="/deliverables" className="analytics-ring-card">
           <RingMetric
             percent={signOffPct}
-            color="#2563EB"
+            strokeToken="var(--accent)"
             label="Deliverable sign-off"
           />
           <div className="analytics-ring-copy">
@@ -125,7 +129,7 @@ export function PublishedAnalytics({
         <Link to="/timeline" className="analytics-ring-card">
           <RingMetric
             percent={milestonePct}
-            color="#10B981"
+            strokeToken="var(--green)"
             label="Shared milestone completion"
           />
           <div className="analytics-ring-copy">
@@ -141,7 +145,7 @@ export function PublishedAnalytics({
         <Link to="/support" className="analytics-ring-card">
           <RingMetric
             percent={supportPct}
-            color="#7C3AED"
+            strokeToken="var(--ink)"
             label="Support resolution"
           />
           <div className="analytics-ring-copy">
@@ -183,7 +187,14 @@ export function PublishedAnalytics({
                     </td>
                     <td>
                       <div className="analytics-bar-track" aria-hidden="true">
-                        <span style={{ width: `${ratio}%` }} />
+                        <motion.span
+                          initial={{ width: 0 }}
+                          animate={{ width: `${ratio}%` }}
+                          transition={{
+                            duration: 0.65,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                        />
                       </div>
                     </td>
                     <td className="text-right tabular-nums">

@@ -10,7 +10,6 @@ import {
   FolderKanban,
   LifeBuoy,
   MessageCircle,
-  Sparkles,
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -33,25 +32,29 @@ function SemiCircleGauge({
   const dashOffset = circumference - (pct / 100) * circumference;
 
   return (
-    <div className="portal-semi-gauge" role="img" aria-label={`${pct}% deliverables approved`}>
+    <div
+      className="portal-semi-gauge"
+      role="img"
+      aria-label={`${pct}% deliverables approved`}
+    >
       <svg viewBox="0 0 140 82" width="140" height="82" aria-hidden="true">
         <path
           d="M 16 70 A 54 54 0 0 1 124 70"
           fill="none"
           stroke="var(--line)"
-          strokeWidth="10"
+          strokeWidth="8"
           strokeLinecap="round"
         />
         <motion.path
           d="M 16 70 A 54 54 0 0 1 124 70"
           fill="none"
-          stroke="var(--blue)"
-          strokeWidth="10"
+          stroke={pct === 100 && total > 0 ? "var(--green)" : "var(--accent)"}
+          strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={circumference}
           initial={{ strokeDashoffset: circumference }}
           animate={{ strokeDashoffset: dashOffset }}
-          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
         />
       </svg>
       <div className="portal-semi-gauge-label">
@@ -101,36 +104,36 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
 
   const kpis = [
     {
-      label: "Projects",
+      index: "01",
+      label: "Active projects",
       value: workspace.projects.length,
-      sub: `${workspace.projects.filter((p) => p.status === "active").length} active`,
+      sub: `${workspace.projects.filter((p) => p.status === "active").length} in flight`,
       to: "/projects",
-      tone: "blue",
-      icon: FolderKanban,
+      state: "neutral",
     },
     {
+      index: "02",
       label: "Shared deliverables",
       value: workspace.deliverables.length,
       sub: `${workspace.deliverables.filter((d) => d.status === "approved").length} approved`,
       to: "/deliverables",
-      tone: "emerald",
-      icon: FileCheck2,
+      state: "sage",
     },
     {
-      label: "Awaiting your review",
+      index: "03",
+      label: "Awaiting review",
       value: reviews.length,
-      sub: reviews.length ? "Action needed" : "All caught up",
+      sub: reviews.length ? "Needs sign-off" : "All caught up",
       to: "/deliverables",
-      tone: reviews.length ? "amber" : "violet",
-      icon: Sparkles,
+      state: reviews.length ? "clay" : "sage",
     },
     {
-      label: "Published reports",
+      index: "04",
+      label: "Published updates",
       value: workspace.reports.length,
-      sub: openTickets.length ? `${openTickets.length} open support` : "All clear",
+      sub: openTickets.length ? `${openTickets.length} open support` : "Support clear",
       to: "/reports",
-      tone: "rose",
-      icon: FileText,
+      state: "neutral",
     },
   ] as const;
 
@@ -138,7 +141,7 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
     <>
       <PageHeading
         title={`${greeting}, ${workspace.contact_name.split(" ")[0]}`}
-        description={`${todayLabel} · Here’s what’s moving across your projects.`}
+        description={`${todayLabel} · Everything moving across your projects.`}
         action={
           <Link className="button button-primary" to="/messages">
             <MessageCircle size={15} />
@@ -147,29 +150,30 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
         }
       />
 
-      <dl className="portal-kpi-grid" aria-label="Company workspace totals">
-        {kpis.map(({ label, value, sub, to, tone, icon: Icon }, idx) => (
+      <dl className="portal-kpi-ledger" aria-label="Company workspace totals">
+        {kpis.map(({ index, label, value, sub, to, state }, idx) => (
           <motion.div
             key={label}
-            className={`portal-kpi-card is-${tone}`}
-            initial={{ opacity: 0, y: 10 }}
+            className="portal-kpi-cell"
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
-            whileHover={{ y: -2 }}
+            transition={{
+              duration: 0.28,
+              delay: idx * 0.045,
+              ease: [0.22, 1, 0.36, 1],
+            }}
           >
-            <div className="portal-kpi-top">
-              <span className={`portal-kpi-icon is-${tone}`}>
-                <Icon size={16} />
-              </span>
+            <div className="portal-kpi-head">
+              <span className="portal-kpi-index">{index}</span>
               <dt>{label}</dt>
             </div>
             <dd>
               <CountUpNumber value={value} />
             </dd>
             <div className="portal-kpi-foot">
-              <span className={`portal-kpi-pill is-${tone}`}>{sub}</span>
+              <span className={`portal-kpi-tag is-${state}`}>{sub}</span>
               <Link to={to} className="portal-kpi-link">
-                View <ArrowUpRight size={13} />
+                Open <ArrowUpRight size={13} />
               </Link>
             </div>
           </motion.div>
@@ -177,13 +181,16 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
       </dl>
 
       <div className="overview-workbench">
-        <section
+        <motion.section
           className="workspace-panel overview-review"
           aria-labelledby="needs-review-title"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="workspace-panel-heading">
             <div className="workspace-section-title">
-              <span className="section-badge-icon is-amber">
+              <span className="hairline-icon">
                 <FileCheck2 size={15} />
               </span>
               <h2 id="needs-review-title">Needs your review</h2>
@@ -195,8 +202,8 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
           </div>
           <p className="workspace-panel-intro">
             {reviews.length
-              ? "Your feedback keeps the next stage moving."
-              : "You’re all caught up. We’ll share new work here."}
+              ? "Your feedback keeps the next delivery stage moving."
+              : "You’re all caught up. New shared work will appear here."}
           </p>
           {reviews.length ? (
             <div className="workspace-review-list">
@@ -207,7 +214,7 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
                   to={`/deliverables/${item.id}`}
                 >
                   <span className="workspace-file-icon">
-                    <FileText size={18} />
+                    <FileText size={17} />
                   </span>
                   <div>
                     <b>{item.title}</b>
@@ -223,7 +230,7 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
           ) : (
             <div className="workspace-clear-state">
               <span className="clear-state-ring">
-                <CheckCircle2 size={24} />
+                <CheckCircle2 size={22} />
               </span>
               <b>No decisions waiting on you</b>
               <p>See your latest shared work below.</p>
@@ -235,15 +242,18 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
               Review the current version, then approve or leave feedback.
             </span>
           </div>
-        </section>
+        </motion.section>
 
-        <section
+        <motion.section
           className="workspace-panel overview-project"
           aria-label="Project progress"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="workspace-panel-heading">
             <div className="workspace-section-title">
-              <span className="section-badge-icon is-blue">
+              <span className="hairline-icon">
                 <FolderKanban size={15} />
               </span>
               <h2>Project in focus</h2>
@@ -331,12 +341,17 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
               </b>
             </div>
           </div>
-        </section>
+        </motion.section>
 
-        <section className="workspace-panel overview-deliveries">
+        <motion.section
+          className="workspace-panel overview-deliveries"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="workspace-panel-heading">
             <div className="workspace-section-title">
-              <span className="section-badge-icon is-emerald">
+              <span className="hairline-icon">
                 <FileText size={15} />
               </span>
               <h2>Recently shared</h2>
@@ -360,12 +375,17 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
               Deliverables will appear here when your team publishes them.
             </div>
           )}
-        </section>
+        </motion.section>
 
-        <section className="workspace-panel overview-milestones">
+        <motion.section
+          className="workspace-panel overview-milestones"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="workspace-panel-heading">
             <div className="workspace-section-title">
-              <span className="section-badge-icon is-violet">
+              <span className="hairline-icon">
                 <Clock3 size={15} />
               </span>
               <h2>Delivery stages</h2>
@@ -412,12 +432,12 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
               </p>
             )}
           </div>
-        </section>
+        </motion.section>
       </div>
 
       <div className="overview-bottom-grid">
         <section className="workspace-update-bar">
-          <span className="section-badge-icon is-violet">
+          <span className="hairline-icon">
             <FileText size={16} />
           </span>
           <div>
@@ -438,7 +458,7 @@ export function Overview({ workspace }: { workspace: PortalWorkspace }) {
           className="workspace-update-bar"
           aria-label="Support and team communication"
         >
-          <span className="section-badge-icon is-rose">
+          <span className="hairline-icon">
             <LifeBuoy size={16} />
           </span>
           <div>
