@@ -3400,3 +3400,240 @@ select:focus-visible {
   border-radius: 10px;
   background: var(--canvas);
 }
+
+
+/* ==========================================================================
+   Precision Polish Pass:
+   - Fixed-height Sign-In StageShow tabs (zero height jump, all 3 stages fit)
+   - Balanced 13px Messages & Support font sizing
+   - Tight Reports spacing (zero extra bottom gap)
+   - Larger readable Timeline typography
+   - Clean sans-serif dates/versions on Deliverables (no monospace dates)
+   - Flat, zero box-in-a-box Project Detail (/projects/:id)
+   - Equal-height aligned Settings columns (/account)
+   - Notification bell count badge
+   ========================================================================== */
+
+/* 1. Sign-In StageShow Fixed Height (Zero Jump Across All 3 Tabs) */
+.stageshow-canvas {
+  height: 224px !important;
+  min-height: 224px !important;
+  max-height: 224px !important;
+  padding: 15px 16px !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.stageshow-pane {
+  height: 100%;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px !important;
+}
+
+.stageshow-stage-list {
+  display: grid;
+  gap: 5px;
+}
+
+.stageshow-stage-row {
+  padding: 6px 10px !important;
+}
+
+/* 2. Messages & Support Balanced 13px Font Sizing */
+.portal-chat-title-group h1,
+.portal-support-inbox-head h2,
+.portal-support-thread-title h2 {
+  font-size: 14.5px !important;
+}
+
+.chat-bubble-body,
+.portal-support-message p {
+  font-size: 13px !important;
+  line-height: 1.48 !important;
+}
+
+.portal-chat-shell .chat-composer-fields input,
+.portal-support-reply textarea {
+  font-size: 13px !important;
+}
+
+.portal-support-ticket-copy b {
+  font-size: 13px !important;
+}
+
+.portal-support-ticket-copy small,
+.portal-support-ticket-copy .portal-support-ticket-latest {
+  font-size: 11.5px !important;
+}
+
+.chat-pins-preview {
+  font-size: 12.5px !important;
+}
+
+/* 3. Reports Card Tight Spacing (Zero Extra Space After Report Body) */
+.report-card {
+  padding: 20px 22px !important;
+  gap: 10px !important;
+  align-content: start !important;
+  height: auto !important;
+}
+
+.report-card .report-project {
+  margin: 0 !important;
+}
+
+.report-card .report-body {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+}
+
+.report-attachments {
+  margin: 4px 0 0 !important;
+  padding-top: 12px !important;
+}
+
+/* 4. Timeline Larger Readable Typography */
+.timeline-group p {
+  font-size: 13.5px !important;
+}
+
+.timeline-deliverable {
+  padding: 14px 16px !important;
+}
+
+.timeline-deliverable b {
+  font-size: 15px !important;
+  color: var(--ink) !important;
+}
+
+.timeline-deliverable small {
+  font-size: 13px !important;
+  color: var(--muted) !important;
+}
+
+.timeline-date {
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted) !important;
+}
+
+.timeline-milestone b {
+  font-size: 15px !important;
+  color: var(--ink) !important;
+}
+
+.timeline-milestone small {
+  font-size: 13px !important;
+  color: var(--muted) !important;
+}
+
+/* 5. Clean Sans-Serif Dates & Versions on Deliverables (No Monospace Dates) */
+.portal-table-date,
+.deliverable-row-version {
+  font-family: var(--font-sans) !important;
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px !important;
+  color: var(--muted);
+}
+
+/* 6. Project Detail (/projects/:id) — Zero Box-in-a-Box Nesting */
+.workspace-shell .detail-main {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.project-milestone-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.detail-milestone {
+  padding: 20px 24px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  background: var(--surface) !important;
+  display: grid !important;
+  gap: 14px !important;
+}
+
+.detail-deliverables {
+  display: grid !important;
+  gap: 0 !important;
+  padding-top: 4px !important;
+  border-top: 1px solid var(--line);
+}
+
+.detail-deliverables .deliverable-row {
+  padding: 13px 6px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: background 140ms ease;
+}
+
+.detail-deliverables .deliverable-row:last-child {
+  border-bottom: 0 !important;
+  padding-bottom: 4px !important;
+}
+
+.detail-deliverables .deliverable-row:hover {
+  background: var(--canvas) !important;
+  border-radius: 8px !important;
+}
+
+/* 7. Settings & Account Equal-Height Aligned Columns */
+.settings-grid {
+  align-items: stretch !important;
+}
+
+.settings-col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+  height: 100%;
+}
+
+.settings-col:first-child > .account-section:last-child,
+.settings-security-card {
+  flex: 1 1 auto;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.settings-signout-row {
+  margin-top: auto !important;
+}
+
+/* 8. Notification Bell Count Badge */
+.notification-button {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}

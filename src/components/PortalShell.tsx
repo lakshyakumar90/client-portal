@@ -39,6 +39,9 @@ export function AppShell({ mode, workspace, onSignOut, onRefresh, busy, children
   const current = navigation.find((item) => item.path === "/" ? location.pathname === "/" : location.pathname.startsWith(item.path));
   const CurrentIcon = current?.icon ?? Settings2;
   const pending = workspace.deliverables.filter((item) => item.status === "published");
+  const recentReports = workspace.reports.slice(0, 3);
+  const activeSupport = workspace.support_tickets.filter((t) => t.status === "waiting_on_client" || t.status === "open").slice(0, 2);
+  const totalNotifCount = pending.length + recentReports.length + activeSupport.length + notifications.length;
   const initials = workspace.contact_name.split(" ").map((word) => word[0]).slice(0, 2).join("");
 
   useEffect(() => {
@@ -127,18 +130,50 @@ export function AppShell({ mode, workspace, onSignOut, onRefresh, busy, children
         <button className={`icon-button refresh-button${busy ? " is-spinning" : ""}`} aria-label="Refresh workspace" disabled={busy} onClick={onRefresh} title="Refresh workspace"><RefreshCw size={16} /></button>
         <button className="icon-button" aria-label={resolvedTheme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>{resolvedTheme === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button>
         <div className="notification-wrap" ref={notificationRef}>
-          <button ref={notificationButtonRef} className="icon-button notification-button" aria-label={`Notifications${pending.length ? `, ${pending.length} need review` : ""}`} aria-controls="portal-notifications" aria-expanded={notificationsOpen} onClick={() => { setNotificationsOpen((value) => !value); setMenuOpen(false); }}><Bell size={17} />{(pending.length > 0 || notifications.length > 0) && <i />}</button>
-          {notificationsOpen && <motion.div id="portal-notifications" className="notification-popover" role="region" aria-label="Notifications" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}><b>{pending.length ? "Waiting for your review" : notifications.length ? "Workspace updates" : "You’re all caught up"}</b>{pending.length ? pending.slice(0, 5).map((item) => <button key={item.id} onClick={() => { setNotificationsOpen(false); navigate(`/deliverables/${item.id}`); }}><FileCheck2 size={16} /><span><strong>{item.title}</strong><small>{item.project_name}</small></span></button>) : notifications.length === 0 && <p>New shared work will appear here.</p>}{notifications.map(update => <button key={update.id} onClick={() => { setNotificationsOpen(false); navigate(update.link); }}><Bell size={16} /><strong>{update.title}</strong></button>)}</motion.div>}
+          <button ref={notificationButtonRef} className="icon-button notification-button" aria-label={`Notifications${totalNotifCount ? `, ${totalNotifCount} updates` : ""}`} aria-controls="portal-notifications" aria-expanded={notificationsOpen} onClick={() => { setNotificationsOpen((value) => !value); setMenuOpen(false); }}>
+            <Bell size={17} />
+            {totalNotifCount > 0 && <span className="notification-badge" aria-hidden="true">{totalNotifCount > 9 ? "9+" : totalNotifCount}</span>}
+          </button>
+          {notificationsOpen && (
+            <motion.div id="portal-notifications" className="notification-popover" role="region" aria-label="Notifications" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}>
+              <b>{totalNotifCount ? `Notifications (${totalNotifCount})` : "You’re all caught up"}</b>
+              {pending.slice(0, 4).map((item) => (
+                <button key={`del-${item.id}`} onClick={() => { setNotificationsOpen(false); navigate(`/deliverables/${item.id}`); }}>
+                  <FileCheck2 size={16} />
+                  <span><strong>{item.title}</strong><small>Deliverable ready for review · {item.project_name}</small></span>
+                </button>
+              ))}
+              {recentReports.map((rep) => (
+                <button key={`rep-${rep.id}`} onClick={() => { setNotificationsOpen(false); navigate("/reports"); }}>
+                  <FileText size={16} />
+                  <span><strong>{rep.title}</strong><small>Published report{rep.attachments.length ? ` · ${rep.attachments.length} file` : ""}</small></span>
+                </button>
+              ))}
+              {activeSupport.map((ticket) => (
+                <button key={`sup-${ticket.id}`} onClick={() => { setNotificationsOpen(false); navigate("/support"); }}>
+                  <LifeBuoy size={16} />
+                  <span><strong>{ticket.subject}</strong><small>Support · {ticket.status.replaceAll("_", " ")}</small></span>
+                </button>
+              ))}
+              {notifications.map((update) => (
+                <button key={update.id} onClick={() => { setNotificationsOpen(false); navigate(update.link); }}>
+                  <Bell size={16} />
+                  <span><strong>{update.title}</strong><small>Workspace update</small></span>
+                </button>
+              ))}
+              {totalNotifCount === 0 && <p>New deliverables, reports, and team updates will appear here.</p>}
+            </motion.div>
+          )}
         </div>
         <div className="profile-wrap" ref={profileRef}>
           <button ref={profileButtonRef} className="profile-button workspace-profile" aria-label="Open account menu" aria-controls="portal-account-menu" aria-expanded={menuOpen} onClick={() => { setMenuOpen((value) => !value); setNotificationsOpen(false); }}><span className="avatar">{initials}</span><ChevronDown size={13} /></button>
           <AnimatePresence>
-            {menuOpen && <motion.div id="portal-account-menu" className="profile-menu" role="region" aria-label="Account menu" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98 }} transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}><div className="menu-person"><b>{workspace.contact_name}</b><span>{workspace.contact_email}</span></div><button onClick={() => { navigate("/account"); setMenuOpen(false); }}><Settings2 size={15} />Account settings</button><button onClick={onSignOut}><LogOut size={15} />Sign out</button></motion.div>}
+            {menuOpen && <motion.div id="portal-account-menu" className="profile-menu" role="region" aria-label="Account menu" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98 }} transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}><div className="menu-person"><b>{workspace.contact_name}</b><span>{workspace.contact_email}</span></div><button onClick={() => { navigate("/account"); setMenuOpen(false); }}><Settings2 size={15} />Account settings</button><button onClick={onSignOut}><LogOut size={15} />Sign out</button></motion.div>}
           </AnimatePresence>
         </div>
       </header>
       {mode === "demo" && <div className="demo-banner workspace-demo" inert={mobileOpen}><span className="workspace-demo-dot" /><span>Sample workspace. Changes stay in this browser.</span><button onClick={onSignOut}>Exit demo <ArrowUpRight size={12} /></button></div>}
-      <main id="portal-content" tabIndex={-1} inert={mobileOpen} className="main-content workspace-content"><div className="content-wrap"><AnimatePresence mode="wait"><motion.div className="workspace-page" key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}>{children}</motion.div></AnimatePresence></div></main>
+      <main id="portal-content" tabIndex={-1} inert={mobileOpen} className="main-content workspace-content"><div className="content-wrap"><AnimatePresence mode="wait"><motion.div className="workspace-page" key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div></AnimatePresence></div></main>
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation" inert={mobileOpen}>{navigation.filter((item) => ["/", "/projects", "/deliverables", "/messages"].includes(item.path)).map(({label,path,icon:Icon}) => <Link key={path} to={path} aria-current={(path === "/" ? location.pathname === "/" : location.pathname.startsWith(path)) ? "page" : undefined} className={(path === "/" ? location.pathname === "/" : location.pathname.startsWith(path)) ? "mobile-nav-active" : ""}><Icon size={19} /><span>{label === "Overview" ? "Home" : label === "Deliverables" ? "Review" : label}</span></Link>)}<button aria-label="Open all navigation" onClick={() => setMobileOpen(true)}><Menu size={19} /><span>More</span></button></nav>
     </div>
   );

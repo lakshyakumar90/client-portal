@@ -113,6 +113,7 @@ export function ReportsPage({
         {visibleReports.length ? (
           <div className="reports-grid">
             {visibleReports.map((report, i) => {
+              const isLong = report.body.length > 260;
               const expanded = expandedReport === report.id;
               return (
                 <article
@@ -134,7 +135,7 @@ export function ReportsPage({
                     <span>·</span> Shared {date(report.published_at)}
                   </p>
                   <div
-                    className={`report-body${expanded ? " report-body-expanded" : ""}`}
+                    className={`report-body${expanded || !isLong ? " report-body-expanded" : ""}`}
                   >
                     {report.body}
                   </div>
@@ -185,17 +186,19 @@ export function ReportsPage({
                       {downloadError}
                     </p>
                   )}
-                  <button
-                    className="button button-text"
-                    aria-expanded={expanded}
-                    onClick={() => {
-                      setExpandedReport(expanded ? null : report.id);
-                      setDownloadError("");
-                    }}
-                  >
-                    {expanded ? "Show less" : "Read full report"}{" "}
-                    <ArrowRight size={14} />
-                  </button>
+                  {isLong && (
+                    <button
+                      className="button button-text"
+                      aria-expanded={expanded}
+                      onClick={() => {
+                        setExpandedReport(expanded ? null : report.id);
+                        setDownloadError("");
+                      }}
+                    >
+                      {expanded ? "Show less" : "Read full report"}{" "}
+                      <ArrowRight size={14} />
+                    </button>
+                  )}
                 </article>
               );
             })}
