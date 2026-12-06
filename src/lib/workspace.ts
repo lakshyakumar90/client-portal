@@ -83,7 +83,7 @@ export async function createSupportTicket(
   mode: PortalMode,
   client: SupabaseClient | null,
   workspace: PortalWorkspace,
-  input: { subject: string; description: string; projectId?: string | null },
+  input: { subject: string; description: string; projectId?: string | null; category?: string },
 ): Promise<PortalWorkspace> {
   const subject = input.subject.trim()
   const description = input.description.trim()
@@ -98,7 +98,7 @@ export async function createSupportTicket(
     const ticket: PortalSupportTicket = {
       id: `ticket-demo-${Date.now()}`, project_id: input.projectId ?? null,
       project_name: workspace.projects.find((project) => project.id === input.projectId)?.name ?? null,
-      subject, description, category: 'general', priority: 'medium', status: 'open',
+      subject, description, category: input.category ?? 'general', priority: 'medium', status: 'open',
       created_at: now, updated_at: now,
       messages: [{ id: `ticket-message-${Date.now()}`, body: description, created_at: now, author_name: workspace.contact_name, from_client: true }],
     }
@@ -113,6 +113,7 @@ export async function createSupportTicket(
     p_subject: subject,
     p_description: description,
     p_project_id: input.projectId ?? null,
+    p_category: input.category ?? "general",
   })
   if (error) throw error
   return loadWorkspace(client, workspace.selected_client_id)

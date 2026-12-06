@@ -24,12 +24,13 @@ export function SupportPage({
   busy,
 }: {
   workspace: PortalWorkspace;
-  onCreate: (input: { subject: string; description: string; projectId?: string | null }) => Promise<void>;
+  onCreate: (input: { subject: string; description: string; projectId?: string | null; category?: string }) => Promise<void>;
   onReply: (ticketId: string, body: string) => Promise<void>;
   busy: boolean;
 }) {
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("general");
   const [projectId, setProjectId] = useState("");
   const [reply, setReply] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -98,7 +99,7 @@ export function SupportPage({
   async function create(event: React.FormEvent) {
     event.preventDefault(); setError(""); setSuccess(""); setNoticeFor("create");
     try {
-      await onCreate({ subject, description, projectId: projectId || null });
+      await onCreate({ subject, description, category, projectId: projectId || null });
       setSubject(""); setDescription(""); setProjectId(""); setCreating(false);
       setSuccess("Your request was sent to the project team."); setNoticeFor("created");
     } catch (cause) {
@@ -123,6 +124,7 @@ export function SupportPage({
       <div className="support-panel-heading"><div><h2 id="support-create-title">New support request</h2><p>Share the issue and the project team will reply in this thread.</p></div><button type="button" className="icon-button" aria-label="Close new request" onClick={() => setCreating(false)}><X size={16} /></button></div>
       <form className="support-create-form" onSubmit={(event) => void create(event)}>
         <label>Subject<input value={subject} onChange={(event) => setSubject(event.target.value)} required minLength={3} maxLength={300} placeholder="What can we help with?" /></label>
+        <label>Category<select value={category} onChange={(event) => setCategory(event.target.value)}><option value="general">General</option><option value="technical">Technical</option><option value="billing">Billing</option><option value="deliverables">Deliverables</option></select></label>
         <label>Project<select value={projectId} onChange={(event) => setProjectId(event.target.value)}><option value="">General request</option>{workspace.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
         <label className="support-create-message">Message<textarea value={description} onChange={(event) => setDescription(event.target.value)} required minLength={5} maxLength={5000} rows={3} placeholder="Share the details with your team…" /></label>
         {noticeFor === "create" && error && <p className="form-error" role="alert">{error}</p>}

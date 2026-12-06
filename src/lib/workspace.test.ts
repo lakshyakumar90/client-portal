@@ -92,7 +92,7 @@ describe('client workspace', () => {
     await createSupportTicket('live', client, liveWorkspace, { subject: 'Access question', description: 'Where can I find the launch report?' })
     await replyToSupportTicket('live', client, liveWorkspace, 'ticket-demo-1', 'Thank you')
     expect(rpc).toHaveBeenNthCalledWith(1, 'client_portal_create_support_ticket', {
-      p_client_id: 'client-1', p_subject: 'Access question', p_description: 'Where can I find the launch report?', p_project_id: null,
+      p_client_id: 'client-1', p_subject: 'Access question', p_description: 'Where can I find the launch report?', p_project_id: null, p_category: 'general',
     })
     expect(rpc).toHaveBeenNthCalledWith(3, 'client_portal_reply_support_ticket', { p_ticket_id: 'ticket-demo-1', p_body: 'Thank you' })
   })

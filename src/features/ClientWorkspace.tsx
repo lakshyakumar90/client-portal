@@ -109,6 +109,7 @@ export function ClientWorkspace({
               subject: string;
               description: string;
               projectId?: string | null;
+              category?: string;
             };
           }
         | { type: "reply"; ticketId: string; body: string },
