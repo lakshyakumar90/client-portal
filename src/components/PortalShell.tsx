@@ -38,10 +38,27 @@ export function AppShell({ mode, workspace, onSignOut, onRefresh, busy, children
   const company = workspace.clients.find((client) => client.id === workspace.selected_client_id);
   const current = navigation.find((item) => item.path === "/" ? location.pathname === "/" : location.pathname.startsWith(item.path));
   const CurrentIcon = current?.icon ?? Settings2;
+  const [seenIds, setSeenIds] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("ophanim-portal-seen-notifs") ?? "[]") as string[]; } catch { return []; }
+  });
+  const markSeen = (ids: string[]) => {
+    setSeenIds((prev) => {
+      const next = [...new Set([...prev, ...ids])];
+      try { localStorage.setItem("ophanim-portal-seen-notifs", JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
   const pending = workspace.deliverables.filter((item) => item.status === "published");
   const recentReports = workspace.reports.slice(0, 3);
   const activeSupport = workspace.support_tickets.filter((t) => t.status === "waiting_on_client" || t.status === "open").slice(0, 2);
-  const totalNotifCount = pending.length + recentReports.length + activeSupport.length + notifications.length;
+  const allNotifIds = [
+    ...pending.slice(0, 4).map((i) => `del-${i.id}`),
+    ...recentReports.map((r) => `rep-${r.id}`),
+    ...activeSupport.map((t) => `sup-${t.id}`),
+    ...notifications.map((n) => n.id),
+  ];
+  const unreadNotifCount = allNotifIds.filter((id) => !seenIds.includes(id)).length;
+  const totalNotifCount = allNotifIds.length;
   const initials = workspace.contact_name.split(" ").map((word) => word[0]).slice(0, 2).join("");
 
   useEffect(() => {
@@ -132,25 +149,25 @@ export function AppShell({ mode, workspace, onSignOut, onRefresh, busy, children
         <div className="notification-wrap" ref={notificationRef}>
           <button ref={notificationButtonRef} className="icon-button notification-button" aria-label={`Notifications${totalNotifCount ? `, ${totalNotifCount} updates` : ""}`} aria-controls="portal-notifications" aria-expanded={notificationsOpen} onClick={() => { setNotificationsOpen((value) => !value); setMenuOpen(false); }}>
             <Bell size={17} />
-            {totalNotifCount > 0 && <span className="notification-badge" aria-hidden="true">{totalNotifCount > 9 ? "9+" : totalNotifCount}</span>}
+            {unreadNotifCount > 0 && <span className="notification-badge" aria-hidden="true">{unreadNotifCount > 9 ? "9+" : unreadNotifCount}</span>}
           </button>
           {notificationsOpen && (
             <motion.div id="portal-notifications" className="notification-popover" role="region" aria-label="Notifications" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}>
-              <b>{totalNotifCount ? `Notifications (${totalNotifCount})` : "You’re all caught up"}</b>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 5px 10px" }}><b style={{ padding: 0 }}>{totalNotifCount ? `Notifications (${unreadNotifCount} unread)` : "You’re all caught up"}</b>{unreadNotifCount > 0 && <button type="button" style={{ width: "auto", border: 0, padding: "2px 6px", fontSize: "11px", fontWeight: 600, color: "var(--accent)" }} onClick={() => markSeen(allNotifIds)}>Mark all read</button>}</div>
               {pending.slice(0, 4).map((item) => (
-                <button key={`del-${item.id}`} onClick={() => { setNotificationsOpen(false); navigate(`/deliverables/${item.id}`); }}>
+                <button key={`del-${item.id}`} onClick={() => { markSeen([`del-${item.id}`]); setNotificationsOpen(false); navigate(`/deliverables/${item.id}`); }}>
                   <FileCheck2 size={16} />
                   <span><strong>{item.title}</strong><small>Deliverable ready for review · {item.project_name}</small></span>
                 </button>
               ))}
               {recentReports.map((rep) => (
-                <button key={`rep-${rep.id}`} onClick={() => { setNotificationsOpen(false); navigate("/reports"); }}>
+                <button key={`rep-${rep.id}`} onClick={() => { markSeen([`rep-${rep.id}`]); setNotificationsOpen(false); navigate("/reports"); }}>
                   <FileText size={16} />
                   <span><strong>{rep.title}</strong><small>Published report{rep.attachments.length ? ` · ${rep.attachments.length} file` : ""}</small></span>
                 </button>
               ))}
               {activeSupport.map((ticket) => (
-                <button key={`sup-${ticket.id}`} onClick={() => { setNotificationsOpen(false); navigate("/support"); }}>
+                <button key={`sup-${ticket.id}`} onClick={() => { markSeen([`sup-${ticket.id}`]); setNotificationsOpen(false); navigate("/support"); }}>
                   <LifeBuoy size={16} />
                   <span><strong>{ticket.subject}</strong><small>Support · {ticket.status.replaceAll("_", " ")}</small></span>
                 </button>
