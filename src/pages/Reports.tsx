@@ -1,4 +1,5 @@
 import { CollectionWorkspace } from "../components/CollectionWorkspace";
+import { FilePreviewModal, type PreviewFileState } from "../components/FilePreviewModal";
 import { ArrowRight, Download, ExternalLink, FileText } from "lucide-react";
 import { useState } from "react";
 import type { PortalMode } from "../lib/workspace";
@@ -17,22 +18,27 @@ export function ReportsPage({
   const [expandedReport, setExpandedReport] = useState<string | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState("");
+  const [previewFile, setPreviewFile] = useState<PreviewFileState | null>(null);
+  const [previewSource, setPreviewSource] = useState<{
+    file: PortalWorkspace["reports"][number]["attachments"][number];
+    body: string;
+  } | null>(null);
   const [search, setSearch] = useState('');
   const [projectFilter, setProjectFilter] = useState('all');
   const project = workspace.projects.some((item) => item.id === projectFilter) ? projectFilter : 'all';
   const visibleReports = workspace.reports.filter((item) => (project === 'all' || item.project_id === project) && `${item.title} ${item.project_name ?? ''} ${item.body}`.toLowerCase().includes(search.trim().toLowerCase()));
+
+  function closePreview() {
+    if (previewFile?.revokeOnClose) URL.revokeObjectURL(previewFile.url);
+    setPreviewFile(null);
+    setPreviewSource(null);
+  }
 
   async function openReportAttachment(
     file: PortalWorkspace["reports"][number]["attachments"][number],
     reportBody: string,
     download: boolean,
   ) {
-    const preview = download ? null : window.open("about:blank", "_blank");
-    if (preview) preview.opener = null;
-    if (!download && !preview) {
-      setDownloadError("Allow pop-ups to preview this file in a new tab.");
-      return;
-    }
     setDownloading(file.id);
     setDownloadError("");
     try {
@@ -50,26 +56,32 @@ export function ReportsPage({
           anchor.href = url;
           anchor.download = file.file_name;
           anchor.click();
-        } else if (preview) preview.location.href = url;
-        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+          window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        } else {
+          setPreviewSource({ file, body: reportBody });
+          setPreviewFile({ url, fileName: file.file_name, mimeType: file.mime_type, revokeOnClose: true });
+        }
       } else {
         if (!supabase) throw new Error("File access is not configured.");
         const { data, error } = await supabase.storage
           .from(file.bucket)
           .createSignedUrl(
             file.storage_path,
-            60,
+            300,
             download ? { download: file.file_name } : undefined,
           );
         if (error || !data?.signedUrl)
           throw (
             error ?? new Error("A secure download link could not be created.")
           );
-        if (download) window.location.assign(data.signedUrl);
-        else if (preview) preview.location.href = data.signedUrl;
+        if (download) {
+          window.location.assign(data.signedUrl);
+        } else {
+          setPreviewSource({ file, body: reportBody });
+          setPreviewFile({ url: data.signedUrl, fileName: file.file_name, mimeType: file.mime_type });
+        }
       }
     } catch (error) {
-      preview?.close();
       setDownloadError(
         error instanceof Error
           ? error.message
@@ -218,6 +230,15 @@ export function ReportsPage({
           />
         )}
       </CollectionWorkspace>
+      <FilePreviewModal
+        file={previewFile}
+        onClose={closePreview}
+        onDownload={
+          previewSource
+            ? () => void openReportAttachment(previewSource.file, previewSource.body, true)
+            : undefined
+        }
+      />
     </>
   );
 }

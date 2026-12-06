@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Bell, CalendarDays, ChevronDown, FileCheck2, FileText, FolderKanban, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageCircle, Moon, RefreshCw, Settings2, ShieldCheck, Sun, X } from "lucide-react";
+import { ArrowUpRight, Bell, CalendarDays, ChevronDown, FileCheck2, FileText, FolderKanban, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageCircle, Moon, Receipt, RefreshCw, Settings2, ShieldCheck, Sun, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -13,6 +13,7 @@ const navigation = [
   { label: "Deliverables", path: "/deliverables", icon: FileCheck2 },
   { label: "Timeline", path: "/timeline", icon: CalendarDays },
   { label: "Reports", path: "/reports", icon: FileText },
+  { label: "Invoices", path: "/invoices", icon: Receipt },
   { label: "Messages", path: "/messages", icon: MessageCircle },
   { label: "Support", path: "/support", icon: LifeBuoy },
 ];

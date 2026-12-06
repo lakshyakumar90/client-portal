@@ -7,7 +7,7 @@ import { supabase } from "../lib/supabase";
 import { createSupportTicket, loadDemoWorkspace, loadWorkspace, replyToSupportTicket, submitDecision, type PortalMode } from "../lib/workspace";
 import { Mark } from "../components/BrandLogo";
 import { AppShell } from "../components/PortalShell";
-import { Overview, ProjectsPage, ProjectDetail, DeliverablesPage, TimelinePage, DeliverableDetail, ReportsPage, SupportPage, AccountPage } from "../pages";
+import { Overview, ProjectsPage, ProjectDetail, DeliverablesPage, TimelinePage, DeliverableDetail, ReportsPage, InvoicesPage, SupportPage, AccountPage } from "../pages";
 import { ClientChat } from "../ClientChat";
 import { clientCredentialError, PasswordSetup } from "../components/AuthScreens";
 
@@ -268,6 +268,10 @@ export function ClientWorkspace({
         <Route
           path="/reports"
           element={<ReportsPage workspace={workspace} mode={mode} />}
+        />
+        <Route
+          path="/invoices"
+          element={<InvoicesPage workspace={workspace} mode={mode} />}
         />
         <Route
           path="/support"
