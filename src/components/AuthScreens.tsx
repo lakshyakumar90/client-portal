@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   CalendarCheck2,
   Check,
   CheckCircle2,
@@ -10,7 +9,6 @@ import {
   Eye,
   EyeOff,
   FileCheck2,
-  LayoutDashboard,
   LockKeyhole,
   MessageSquare,
   RotateCcw,
@@ -290,32 +288,15 @@ function LoginStagePreview() {
             )}
           </AnimatePresence>
         </div>
-
-        <div className="stageshow-ledger">
-          <div>
-            <span>01</span>
-            <b>Versioned files</b>
-          </div>
-          <div>
-            <span>02</span>
-            <b>Stage sign-off</b>
-          </div>
-          <div>
-            <span>03</span>
-            <b>Direct team chat</b>
-          </div>
-        </div>
       </div>
     </div>
   );
 }
 
 export function AuthScreen({
-  onDemo,
   onLive,
   initialError = "",
 }: {
-  onDemo: () => void;
   onLive: (session: Session) => void;
   initialError?: string;
 }) {
@@ -375,7 +356,7 @@ export function AuthScreen({
     <main className="auth-page portal-sign-in">
       <aside className="portal-sign-in-brand">
         <div className="login-brand-top">
-          <Mark />
+          <Mark variant="onDark" />
           <a
             className="login-back-link"
             href="https://ophanimtechnologies.com"
@@ -392,15 +373,12 @@ export function AuthScreen({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
           >
-            <span className="login-eyebrow-pill">
-              <ShieldCheck size={12} /> Private client workspace
-            </span>
             <h1>
               Your project studio, in <em>calm clarity.</em>
             </h1>
             <p>
-              Review deliverables, sign off on milestones, and talk directly
-              with your Ophanim team—privately scoped to your company.
+              Review deliverables, sign off milestones, and talk directly
+              with your Ophanim team.
             </p>
           </motion.div>
 
@@ -434,7 +412,7 @@ export function AuthScreen({
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="auth-mobile-brand">
-            <Mark />
+            <Mark variant="onDark" />
             <a
               className="login-back-link login-back-link-light"
               href="https://ophanimtechnologies.com"
@@ -549,23 +527,6 @@ export function AuthScreen({
                 )}
               </form>
             )}
-            {!showRecovery &&
-              (import.meta.env.DEV ||
-                import.meta.env.VITE_ENABLE_PORTAL_DEMO === "true") && (
-                <>
-                  <div className="demo-divider">
-                    <span>Or preview a sample workspace</span>
-                  </div>
-                  <button
-                    className="button button-demo button-wide auth-demo"
-                    type="button"
-                    onClick={onDemo}
-                  >
-                    <LayoutDashboard size={16} /> Open interactive demo{" "}
-                    <ArrowUpRight size={15} />
-                  </button>
-                </>
-              )}
             <p className="auth-help">
               <CircleHelp size={14} /> Need access? Contact your Ophanim account
               lead.
@@ -612,7 +573,7 @@ export function PasswordSetup({
     <main className="auth-page portal-sign-in">
       <aside className="portal-sign-in-brand">
         <div className="login-brand-top">
-          <Mark />
+          <Mark variant="onDark" />
         </div>
         <div className="login-brand-center">
           <div className="login-brand-copy">

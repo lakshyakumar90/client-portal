@@ -104,7 +104,10 @@ export default function App() {
     }
   }, [authChecked, session, mode, location.pathname, navigate]);
 
-  const exit = async (message = "") => {
+  // `message` is typed unknown on purpose: a click handler that forwards its
+  // MouseEvent must never end up stored as the auth error string, which
+  // crashed AuthScreen's render and left a blank page after sign-out.
+  const exit = async (message: unknown = "") => {
     if (signingOut.current) return;
     signingOut.current = true;
     const hadLiveSession = Boolean(supabase && session);
@@ -112,7 +115,7 @@ export default function App() {
       localStorage.removeItem("ophanim-client-portal-mode");
       if (mode === "demo") resetDemoState();
       document.body.style.overflow = "";
-      setAuthError(message);
+      setAuthError(typeof message === "string" ? message : "");
       setMode(null);
       setSession(null);
       setRecoverySession(false);
@@ -125,18 +128,10 @@ export default function App() {
       signingOut.current = false;
     }
   };
-  const startDemo = () => {
-    if (!demoEnabled) return;
-    setAuthError("");
-    localStorage.setItem("ophanim-client-portal-mode", "demo");
-    setMode("demo");
-    setSession(null);
-  };
-
   if (!authChecked)
     return (
       <div className="loading-page">
-        <Mark />
+        <Mark variant="adaptive" />
         <span>Checking your sign-in…</span>
         <div className="loading-bar">
           <i />
@@ -165,7 +160,7 @@ export default function App() {
         key={session.user.id}
         mode="live"
         session={session}
-        onExit={exit}
+        onExit={() => void exit()}
       />
     );
   }
@@ -174,7 +169,6 @@ export default function App() {
     <AuthScreen
       key="auth-screen"
       initialError={authError}
-      onDemo={startDemo}
       onLive={(next) => {
         setAuthError("");
         setSession(next);

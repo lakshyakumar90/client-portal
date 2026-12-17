@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { PortalMode } from "../lib/workspace";
 import type { PortalWorkspace } from "../types";
 import { usePortalTheme } from "../lib/theme";
+import { Mark } from "./BrandLogo";
 
 const navigation = [
   { label: "Overview", path: "/", icon: LayoutDashboard },
@@ -115,7 +116,7 @@ export function AppShell({ mode, workspace, onSignOut, onRefresh, busy, children
       <a href="#portal-content" className="workspace-skip">Skip to content</a>
       <aside id="portal-navigation" ref={sidebarRef} role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen || undefined} aria-label="Workspace navigation" className={`sidebar workspace-sidebar${mobileOpen ? " sidebar-open" : ""}`}>
         <div className="workspace-brand">
-          <Link to="/" aria-label="Ophanim home" onClick={() => setMobileOpen(false)}><img src="/loggggooooo-nobg.svg" alt="Ophanim" /></Link>
+          <Link to="/" aria-label="Ophanim home" onClick={() => setMobileOpen(false)}><Mark variant="adaptive" /></Link>
           <button className="icon-button workspace-close-nav" aria-label="Close navigation" onClick={() => setMobileOpen(false)}><X size={18} /></button>
         </div>
         <div className="workspace-company"><span>{company?.name.slice(0, 1) ?? "O"}</span><div><b>{company?.name ?? "Your company"}</b><small>Client workspace</small></div><ShieldCheck size={14} /></div>
@@ -137,7 +138,7 @@ export function AppShell({ mode, workspace, onSignOut, onRefresh, busy, children
             <Settings2 size={17} /><span>Settings &amp; account</span>
           </Link>
           <Link className="workspace-team-link" to="/messages" onClick={() => setMobileOpen(false)}><MessageCircle size={17} /><span>Talk to your team</span><ArrowUpRight size={14} /></Link>
-          <div className="workspace-sidebar-person"><span className="avatar">{initials}</span><div><b>{workspace.contact_name}</b><small>{workspace.contact_email}</small></div><button className="icon-button" title="Sign out" aria-label="Sign out" onClick={onSignOut}><LogOut size={16} /></button></div>
+          <div className="workspace-sidebar-person"><span className="avatar">{initials}</span><div><b>{workspace.contact_name}</b><small>{workspace.contact_email}</small></div><button className="icon-button" title="Sign out" aria-label="Sign out" onClick={() => onSignOut()}><LogOut size={16} /></button></div>
         </div>
       </aside>
       {mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" tabIndex={-1} onClick={() => setMobileOpen(false)} />}
@@ -186,11 +187,11 @@ export function AppShell({ mode, workspace, onSignOut, onRefresh, busy, children
         <div className="profile-wrap" ref={profileRef}>
           <button ref={profileButtonRef} className="profile-button workspace-profile" aria-label="Open account menu" aria-controls="portal-account-menu" aria-expanded={menuOpen} onClick={() => { setMenuOpen((value) => !value); setNotificationsOpen(false); }}><span className="avatar">{initials}</span><ChevronDown size={13} /></button>
           <AnimatePresence>
-            {menuOpen && <motion.div id="portal-account-menu" className="profile-menu" role="region" aria-label="Account menu" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98 }} transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}><div className="menu-person"><b>{workspace.contact_name}</b><span>{workspace.contact_email}</span></div><button onClick={() => { navigate("/account"); setMenuOpen(false); }}><Settings2 size={15} />Account settings</button><button onClick={onSignOut}><LogOut size={15} />Sign out</button></motion.div>}
+            {menuOpen && <motion.div id="portal-account-menu" className="profile-menu" role="region" aria-label="Account menu" initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98 }} transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}><div className="menu-person"><b>{workspace.contact_name}</b><span>{workspace.contact_email}</span></div><button onClick={() => { navigate("/account"); setMenuOpen(false); }}><Settings2 size={15} />Account settings</button><button onClick={() => onSignOut()}><LogOut size={15} />Sign out</button></motion.div>}
           </AnimatePresence>
         </div>
       </header>
-      {mode === "demo" && <div className="demo-banner workspace-demo" inert={mobileOpen}><span className="workspace-demo-dot" /><span>Sample workspace. Changes stay in this browser.</span><button onClick={onSignOut}>Exit demo <ArrowUpRight size={12} /></button></div>}
+      {mode === "demo" && <div className="demo-banner workspace-demo" inert={mobileOpen}><span className="workspace-demo-dot" /><span>Sample workspace. Changes stay in this browser.</span><button onClick={() => onSignOut()}>Exit demo <ArrowUpRight size={12} /></button></div>}
       <main id="portal-content" tabIndex={-1} inert={mobileOpen} className="main-content workspace-content"><div className="content-wrap"><AnimatePresence mode="wait"><motion.div className="workspace-page" key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div></AnimatePresence></div></main>
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation" inert={mobileOpen}>{navigation.filter((item) => ["/", "/projects", "/deliverables", "/messages"].includes(item.path)).map(({label,path,icon:Icon}) => <Link key={path} to={path} aria-current={(path === "/" ? location.pathname === "/" : location.pathname.startsWith(path)) ? "page" : undefined} className={(path === "/" ? location.pathname === "/" : location.pathname.startsWith(path)) ? "mobile-nav-active" : ""}><Icon size={19} /><span>{label === "Overview" ? "Home" : label === "Deliverables" ? "Review" : label}</span></Link>)}<button aria-label="Open all navigation" onClick={() => setMobileOpen(true)}><Menu size={19} /><span>More</span></button></nav>
     </div>

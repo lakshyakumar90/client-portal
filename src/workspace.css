@@ -370,7 +370,6 @@ input, textarea { caret-color: var(--blue); }
 .auth-page .auth-heading h2 { color: var(--ink); font-size: 24px; }
 .auth-page .auth-form input { background: var(--surface); border-color: var(--line); border-radius: 6px; }
 .auth-page .auth-submit { background: var(--action); color: var(--action-ink); border-radius: 6px; box-shadow: none; }
-.auth-page .auth-demo { border-radius: 6px; }
 .auth-page .auth-divider { letter-spacing: 0; text-transform: none; font-size: 11px; }
 @media (max-width: 520px) { .auth-page { padding: 24px 16px; } .auth-page .auth-panel { padding: 26px 22px; } .auth-page .auth-form input { font-size: 16px; } }
 .workspace-shell .deliverable-article { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: none; }
@@ -474,7 +473,6 @@ input, textarea { caret-color: var(--blue); }
   --yellow: #efce76; --yellow-weak: #342d1b; --warning-ink: #efce76; --danger: #f5a19c; --danger-weak: #392323; --teal: #7cc4d1;
   --shadow: 0 14px 36px rgb(0 0 0 / 28%);
 }
-:root[data-theme='dark'] :is(.workspace-brand img,.auth-mobile-brand img) { filter: brightness(0) invert(.94); }
 .workspace-sidebar .nav-active svg { color: currentColor; }
 .workspace-topbar .icon-button { min-width: 36px; width: 36px; height: 36px; border-radius: 9px; }
 .workspace-topbar :is(.profile-button,.icon-button):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -661,11 +659,10 @@ select:focus-visible {
   border-right: 1px solid var(--line);
 }
 
-:root[data-theme="dark"] .workspace-brand img,
-:root[data-theme="dark"] .portal-sign-in-brand .brand-logo,
-:root[data-theme="dark"] .auth-mobile-brand .brand-logo {
-  filter: brightness(0) invert(0.95);
-}
+/* Adaptive logo: dark artwork on light surfaces, white OPHANIM text on dark. */
+.brand-logo-on-dark { display: none; }
+:root[data-theme="dark"] .brand-logo-on-light { display: none; }
+:root[data-theme="dark"] .brand-logo-on-dark { display: block; }
 
 .workspace-sidebar .sidebar-label {
   font-family: var(--font-mono);
@@ -1251,10 +1248,41 @@ select:focus-visible {
    ========================================================================== */
 
 .auth-page.portal-sign-in {
+  /* Sign-in is always dark, independent of the dashboard theme preference.
+     Pinning the tokens here overrides :root[data-theme="light"] for this
+     subtree only; the signed-in portal keeps following the saved theme. */
+  color-scheme: dark;
+  --canvas: #111110;
+  --surface: #181816;
+  --subtle: #21201d;
+  --line: #2b2a26;
+  --line-strong: #3d3b35;
+  --ink: #f3f1eb;
+  --muted: #9b978c;
+  --accent: #e06d43;
+  --accent-hover: #ea7d55;
+  --accent-soft: rgba(224, 109, 67, 0.14);
+  --blue: #e06d43;
+  --blue-weak: rgba(224, 109, 67, 0.14);
+  --action: #f3f1eb;
+  --action-hover: #e5e1d8;
+  --action-ink: #141412;
+  --nav-active: #f3f1eb;
+  --nav-active-ink: #141412;
+  --green: #4fb886;
+  --green-weak: rgba(79, 184, 134, 0.13);
+  --yellow: #e5a93c;
+  --yellow-weak: rgba(229, 169, 60, 0.13);
+  --warning-ink: #f0be63;
+  --danger: #f97066;
+  --danger-weak: rgba(249, 112, 102, 0.14);
+  --teal: #7cc4d1;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
   min-height: 100dvh;
   padding: 0 !important;
   gap: 0 !important;
   background: var(--surface) !important;
+  color: var(--ink);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -1303,9 +1331,9 @@ select:focus-visible {
   flex: none;
 }
 
-.portal-sign-in-brand .brand-logo {
+.portal-sign-in-brand .brand-logo,
+.portal-sign-in .auth-mobile-brand .brand-logo {
   height: 36px;
-  filter: brightness(0) invert(0.96);
 }
 
 .login-back-link {
@@ -1338,7 +1366,7 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(16px, 2.4vh, 24px);
+  gap: clamp(20px, 3vh, 28px);
   min-height: 0;
   margin: auto 0;
 }
@@ -1359,7 +1387,7 @@ select:focus-visible {
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
-  margin-bottom: 10px;
+  margin-bottom: 16px;
 }
 
 .login-eyebrow-pill svg {
@@ -1367,7 +1395,7 @@ select:focus-visible {
 }
 
 .portal-sign-in-brand h1 {
-  margin: 0 0 8px !important;
+  margin: 0 0 14px !important;
   font-family: var(--font-display);
   font-size: clamp(32px, 3.4vw, 46px) !important;
   line-height: 1.04 !important;
@@ -1383,8 +1411,9 @@ select:focus-visible {
 
 .portal-sign-in-brand .login-brand-copy p {
   margin: 0;
+  max-width: 42ch;
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.65;
   color: #a39e93;
 }
 
@@ -1698,38 +1727,6 @@ select:focus-visible {
 
 .stageshow-chat-row.is-client .stageshow-meta {
   color: rgba(255, 255, 255, 0.78);
-}
-
-.stageshow-ledger {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid rgba(243, 241, 235, 0.1);
-  background: #171613;
-}
-
-.stageshow-ledger > div {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 12px;
-  border-right: 1px solid rgba(243, 241, 235, 0.08);
-}
-
-.stageshow-ledger > div:last-child {
-  border-right: 0;
-}
-
-.stageshow-ledger span {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: #e06d43;
-}
-
-.stageshow-ledger b {
-  font-size: 11px;
-  font-weight: 500;
-  color: #c8c3b8;
-  white-space: nowrap;
 }
 
 .login-trust-strip {

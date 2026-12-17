@@ -707,14 +707,6 @@ a {
     background: transparent;
     color: var(--muted);
 }
-.button-demo {
-    background: var(--surface);
-    border-color: var(--line);
-    color: var(--ink);
-}
-.button-demo:hover {
-    background: var(--subtle);
-}
 .button-wide {
     width: 100%;
     min-height: 45px;
@@ -2500,23 +2492,6 @@ a {
     color: var(--danger);
     font-size: 12px;
     line-height: 1.5;
-}
-.demo-divider {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    margin: 24px 0 13px;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-}
-.demo-divider:before,
-.demo-divider:after {
-    content: "";
-    height: 1px;
-    flex: 1;
-    background: var(--subtle);
 }
 .auth-help {
     display: flex;

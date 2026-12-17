@@ -211,7 +211,7 @@ export function AccountPage({
               <button
                 className="button button-outline"
                 type="button"
-                onClick={onSignOut}
+                onClick={() => onSignOut()}
               >
                 <LogOut size={15} /> Sign out
               </button>

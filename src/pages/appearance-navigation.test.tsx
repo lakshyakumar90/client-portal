@@ -41,6 +41,13 @@ describe('Portal appearance and navigation', () => {
     expect(container.querySelector('.notification-popover')).toBeNull()
     expect(document.activeElement).toBe(trigger)
   })
+  it('signs out without forwarding the click event as the exit message', async () => {
+    const onSignOut = vi.fn()
+    await act(async () => root.render(<ThemeProvider><MemoryRouter><AppShell mode="live" workspace={demoWorkspace} onSignOut={onSignOut} onRefresh={() => {}} busy={false}><p>Review workspace</p></AppShell></MemoryRouter></ThemeProvider>))
+    await act(async () => control('Sign out').click())
+    expect(onSignOut).toHaveBeenCalledTimes(1)
+    expect(onSignOut.mock.calls[0][0]).toBeUndefined()
+  })
   it('isolates the mobile drawer and restores scrolling and focus when dismissed', async () => {
     await renderShell()
     await act(async () => control('Open all navigation').click())

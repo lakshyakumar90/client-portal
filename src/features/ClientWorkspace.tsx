@@ -183,7 +183,7 @@ export function ClientWorkspace({
   if (workspaceQuery.isLoading || !workspace)
     return (
       <div className="loading-page">
-        <Mark />
+        <Mark variant="adaptive" />
         {!workspaceError && <>
           <span role="status">Opening your workspace…</span>
           <div className="loading-bar" aria-hidden="true"><i /></div>
@@ -321,7 +321,7 @@ function ClientSwitcher({ onSelect }: { onSelect: (id: string) => void }) {
   }, [clientId, onSelect]);
   return (
     <div className="loading-page">
-      <Mark />
+      <Mark variant="adaptive" />
       <span>Switching company…</span>
     </div>
   );
